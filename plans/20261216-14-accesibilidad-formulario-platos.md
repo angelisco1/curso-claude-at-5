@@ -90,7 +90,7 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
   - Código: `dish-form.component.html` — sustituir `fake-title` por `<h1>`, `fake-label` por `<label for>`, `fake-subtitle` por `<h2>`; envolver todo en `<form (ngSubmit)="onSubmit()" novalidate>`; añadir `id` a los controles; `.ts` sin cambios de lógica. `dish-form.component.css`: renombrar las clases `fake-*` a estilos de `h1`, `label` y `h2` manteniendo el aspecto visual (22 px, 13 px/500, 14 px/600). Convención CLAUDE.md: el estilo `.form-group label` ya existe en `styles.css`.
   - Commit: `feat(web-admin): usa h1, form y label asociados en el formulario de platos`
 
-- [ ] **T03** · ~15 min · Botones y enlaces reales (Guardar, Cancelar, volver) con nombre accesible
+- [x] **T03** · ~15 min · Botones y enlaces reales (Guardar, Cancelar, volver) con nombre accesible
   - Test: `dish-form.component.spec.ts` — (a) «Guardar» es `<button type="submit">`; (b) «Cancelar» es `<a>` con `href` a `listUrl` (navega, por tanto es enlace, no botón); (c) el enlace de volver tiene `aria-label="Volver al listado de platos"`; (d) todos los `lucide-icon` del formulario tienen `aria-hidden="true"`; (e) pulsar Enter dentro del campo «Nombre» dispara `onSubmit` (se espía el método).
   - Código: `dish-form.component.html` — `<button type="submit" class="btn btn-primary">`, `<a class="btn btn-secondary" [routerLink]="listUrl">Cancelar</a>`, `aria-label` en el enlace de volver, `aria-hidden="true"` en los `<lucide-icon>`. `[attr.aria-disabled]`/`aria-busy` mientras `loading()` en lugar de `disabled` (ver DEC03). Texto «Guardando…» dentro del botón.
   - Commit: `feat(web-admin): usa botones y enlaces reales en el formulario de platos`

@@ -141,4 +141,78 @@ describe('DishFormComponent', () => {
       expect(el.querySelectorAll('.fake-label, .fake-title, .fake-subtitle').length).toBe(0)
     })
   })
+
+  describe('botones y enlaces reales', () => {
+    it('"Guardar" es un <button type="submit">', async () => {
+      const { el } = await setup()
+      const button = Array.from(el.querySelectorAll('button')).find(b => b.textContent?.includes('Guardar'))
+
+      expect(button).toBeDefined()
+      expect(button!.type).toBe('submit')
+    })
+
+    it('"Cancelar" es un enlace <a> con href al listado', async () => {
+      const { el } = await setup()
+      const link = Array.from(el.querySelectorAll('a')).find(a => a.textContent?.includes('Cancelar'))
+
+      expect(link).toBeDefined()
+      expect(link!.getAttribute('href')).toBe(`/restaurants/${RESTAURANT_ID}/dishes`)
+    })
+
+    it('el enlace de volver tiene nombre accesible', async () => {
+      const { el } = await setup()
+      const link = el.querySelector('a.back-link')
+
+      expect(link).not.toBeNull()
+      expect(link!.getAttribute('aria-label')).toBe('Volver al listado de platos')
+    })
+
+    it('todos los iconos son decorativos (aria-hidden)', async () => {
+      const { el } = await setup({ dish: DISH })
+      const icons = el.querySelectorAll('lucide-icon')
+
+      expect(icons.length).toBeGreaterThan(0)
+      icons.forEach(icon => expect(icon.getAttribute('aria-hidden')).toBe('true'))
+    })
+
+    it('no quedan botones simulados con div', async () => {
+      const { el } = await setup({ dish: DISH })
+
+      expect(el.querySelectorAll('div.btn').length).toBe(0)
+    })
+
+    it('enviar el formulario desde un campo (Enter) dispara onSubmit', async () => {
+      const { component, el, harness } = await setup()
+      const onSubmit = vi.spyOn(component, 'onSubmit').mockResolvedValue()
+      const form = el.querySelector('form')!
+
+      form.dispatchEvent(new Event('submit', { cancelable: true }))
+      await harness.fixture.whenStable()
+
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
+
+    it('pulsar el botón Guardar envía el formulario', async () => {
+      const { component, el, harness } = await setup()
+      const onSubmit = vi.spyOn(component, 'onSubmit').mockResolvedValue()
+      const button = el.querySelector<HTMLButtonElement>('button[type="submit"]')!
+
+      button.click()
+      await harness.fixture.whenStable()
+
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
+
+    it('mientras guarda el botón mantiene el foco (aria-disabled, no disabled)', async () => {
+      const { component, el, harness } = await setup()
+      component.loading.set(true)
+      harness.detectChanges()
+      const button = el.querySelector<HTMLButtonElement>('button[type="submit"]')!
+
+      expect(button.disabled).toBe(false)
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('aria-busy')).toBe('true')
+      expect(button.textContent).toContain('Guardando…')
+    })
+  })
 })
