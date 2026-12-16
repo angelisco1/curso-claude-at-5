@@ -121,7 +121,7 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
   - Commit: `chore: configura playwright y axe a nivel de monorepo para tests e2e`
   - Nota: si `@playwright/test` no coincide con los navegadores de `~/Library/Caches/ms-playwright`, ejecutar `npx playwright install chromium` (D02, respondida: instalación en la raíz). Esta tarea no tiene test unitario posible: la verificación es el smoke e2e en verde.
 
-- [ ] **T09** · ~12 min · Foco siempre visible y objetivos táctiles ≥ 24×24 px (WCAG 2.4.7, 2.4.11, 2.5.8)
+- [x] **T09** · ~12 min · Foco siempre visible y objetivos táctiles ≥ 24×24 px (WCAG 2.4.7, 2.4.11, 2.5.8)
   - Test: `e2e/web-admin/dish-form.focus.spec.ts` (nuevo) — recorre con `Tab` todos los elementos enfocables del formulario (enlace volver, campos, botones, Cancelar, Guardar) y, para cada uno: (a) `getComputedStyle` tiene `outline-style` distinto de `none` o un `box-shadow` visible (indicador de foco con contraste ≥ 3:1 frente al fondo); (b) el elemento no queda tapado por otro (`document.elementFromPoint` en su centro devuelve él mismo o un hijo) tras hacer scroll; (c) los botones/enlaces miden al menos 24×24 px (`boundingBox`). Rojo: `button { outline: none }` y `.chip-remove` ≈ 16 px.
   - Código: `packages/web-admin/src/styles.css` — quitar `outline: none` de `button` y añadir `:focus-visible { outline: 2px solid var(--green-light); outline-offset: 2px }` (y `.btn:focus-visible`, `a:focus-visible`); `dish-form.component.css` — `.chip-remove`/botón añadir con `min-width`/`min-height: 24px` (se recomienda 32 px) y `scroll-margin` para que el foco no quede bajo cabeceras fijas.
   - Commit: `feat(web-admin): añade foco visible y objetivos de 24px en el formulario de platos`

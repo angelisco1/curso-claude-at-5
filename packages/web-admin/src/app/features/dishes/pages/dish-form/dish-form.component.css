@@ -91,10 +91,14 @@ textarea.form-control {
   background: transparent;
   border: 0;
   color: var(--text-muted);
+  min-width: 28px;
+  min-height: 28px;
   padding: 2px;
   border-radius: 50%;
-  transition: all var(--transition);
+  transition: color var(--transition), background var(--transition);
   display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .chip-remove:hover {
@@ -161,4 +165,8 @@ select.form-control {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.form-card :is(input, select, textarea, button, a) {
+  scroll-margin-block: 24px;
 }
