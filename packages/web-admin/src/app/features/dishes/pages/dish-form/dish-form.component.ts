@@ -41,6 +41,7 @@ export class DishFormComponent implements OnInit {
 
   newIngredientId = ''
   newIngredientQty = 1
+  addError = signal<{ ingredient?: string, quantity?: string }>({})
 
   get pageTitle(): string {
     return this.isEditing ? 'Editar plato' : 'Nuevo plato'
@@ -95,9 +96,17 @@ export class DishFormComponent implements OnInit {
   }
 
   addIngredient(): void {
-    if (!this.newIngredientId || this.newIngredientQty <= 0) return
-    const exists = this.form.ingredients.find(i => i.ingredientId === this.newIngredientId)
-    if (exists) return
+    const errors: { ingredient?: string, quantity?: string } = {}
+    if (!this.newIngredientId) {
+      errors.ingredient = 'Selecciona un ingrediente'
+    } else if (this.form.ingredients.some(i => i.ingredientId === this.newIngredientId)) {
+      errors.ingredient = 'Ese ingrediente ya está en el plato'
+    }
+    if (!(this.newIngredientQty > 0)) {
+      errors.quantity = 'La cantidad debe ser mayor que 0'
+    }
+    this.addError.set(errors)
+    if (errors.ingredient || errors.quantity) return
 
     this.form.ingredients = [
       ...this.form.ingredients,

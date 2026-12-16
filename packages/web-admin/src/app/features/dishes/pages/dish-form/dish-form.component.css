@@ -45,7 +45,19 @@ textarea.form-control {
 .ingredients-section {
   margin-top: 24px;
   padding-top: 20px;
+  border: 0;
   border-top: 1px solid var(--border-color);
+  min-inline-size: 0;
+}
+
+.ingredients-section legend {
+  padding: 0;
+  float: left;
+  width: 100%;
+}
+
+.ingredients-section legend + * {
+  clear: both;
 }
 
 .ingredients-section h2 {
@@ -56,6 +68,7 @@ textarea.form-control {
 }
 
 .ingredient-chips {
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -94,8 +107,14 @@ textarea.form-control {
   align-items: flex-end;
 }
 
-.add-ingredient-row select {
+.add-ingredient-select {
   flex: 1;
+}
+
+.field-error {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--red);
 }
 
 .qty-input {

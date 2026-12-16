@@ -215,4 +215,89 @@ describe('DishFormComponent', () => {
       expect(button.textContent).toContain('Guardando…')
     })
   })
+
+  describe('sección de ingredientes', () => {
+    it('es un <fieldset> con <legend> "Ingredientes del plato" que conserva el h2', async () => {
+      const { el } = await setup()
+      const fieldset = el.querySelector('fieldset')
+      const legend = fieldset?.querySelector('legend')
+
+      expect(fieldset).not.toBeNull()
+      expect(legend?.textContent?.trim()).toBe('Ingredientes del plato')
+      expect(legend?.querySelector('h2')).not.toBeNull()
+    })
+
+    it('el select tiene label "Ingrediente" y el input numérico label "Cantidad"', async () => {
+      const { el } = await setup()
+      const select = getByLabel(el, 'Ingrediente')
+      const qty = getByLabel(el, 'Cantidad') as HTMLInputElement | null
+
+      expect(select?.tagName).toBe('SELECT')
+      expect(qty?.tagName).toBe('INPUT')
+      expect(qty!.type).toBe('number')
+      expect(Number(qty!.min)).toBeGreaterThan(0)
+      expect(qty!.step).not.toBe('')
+    })
+
+    it('el botón de añadir es button type=button con nombre accesible', async () => {
+      const { el } = await setup()
+      const button = el.querySelector<HTMLButtonElement>('button[aria-label="Añadir ingrediente"]')
+
+      expect(button).not.toBeNull()
+      expect(button!.type).toBe('button')
+    })
+
+    it('los ingredientes añadidos se renderizan como ul/li', async () => {
+      const { el } = await setup({ dish: DISH })
+      const items = el.querySelectorAll('fieldset ul > li')
+
+      expect(items.length).toBe(1)
+      expect(items[0].textContent).toContain('Tomate (kg)')
+    })
+
+    it('añadir sin seleccionar ingrediente muestra un error asociado al select', async () => {
+      const { el, harness } = await setup()
+      el.querySelector<HTMLButtonElement>('button[aria-label="Añadir ingrediente"]')!.click()
+      harness.detectChanges()
+
+      const select = getByLabel(el, 'Ingrediente')!
+      const errorId = select.getAttribute('aria-describedby')
+
+      expect(select.getAttribute('aria-invalid')).toBe('true')
+      expect(errorId).toBeTruthy()
+      expect(el.querySelector(`#${errorId}`)?.textContent).toContain('Selecciona un ingrediente')
+    })
+
+    it('añadir con cantidad <= 0 muestra un error asociado a la cantidad', async () => {
+      const { component, el, harness } = await setup()
+      component.newIngredientId = 'ing-1'
+      component.newIngredientQty = 0
+      el.querySelector<HTMLButtonElement>('button[aria-label="Añadir ingrediente"]')!.click()
+      harness.detectChanges()
+
+      const qty = getByLabel(el, 'Cantidad')!
+      const errorId = qty.getAttribute('aria-describedby')
+
+      expect(qty.getAttribute('aria-invalid')).toBe('true')
+      expect(el.querySelector(`#${errorId}`)?.textContent).toContain('mayor que 0')
+      expect(getByLabel(el, 'Ingrediente')!.getAttribute('aria-invalid')).not.toBe('true')
+      expect(component.form.ingredients.length).toBe(0)
+    })
+
+    it('un ingrediente válido se añade y los errores desaparecen', async () => {
+      const { component, el, harness } = await setup()
+      const addButton = el.querySelector<HTMLButtonElement>('button[aria-label="Añadir ingrediente"]')!
+      addButton.click()
+      harness.detectChanges()
+
+      component.newIngredientId = 'ing-2'
+      component.newIngredientQty = 0.2
+      addButton.click()
+      harness.detectChanges()
+
+      expect(component.form.ingredients).toEqual([{ ingredientId: 'ing-2', quantity: 0.2 }])
+      expect(el.querySelectorAll('fieldset ul > li').length).toBe(1)
+      expect(getByLabel(el, 'Ingrediente')!.getAttribute('aria-invalid')).not.toBe('true')
+    })
+  })
 })

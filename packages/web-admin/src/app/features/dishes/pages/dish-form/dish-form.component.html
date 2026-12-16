@@ -47,35 +47,67 @@
       </div>
     </div>
 
-    <div class="ingredients-section">
-      <h2>Ingredientes del plato</h2>
+    <fieldset class="ingredients-section">
+      <legend><h2>Ingredientes del plato</h2></legend>
 
       @if (form.ingredients.length > 0) {
-        <div class="ingredient-chips">
+        <ul class="ingredient-chips">
           @for (ing of form.ingredients; track ing.ingredientId) {
-            <div class="ingredient-chip">
+            <li class="ingredient-chip">
               <span>{{ getIngredientName(ing.ingredientId) }} — {{ ing.quantity }}</span>
               <div class="chip-remove" (click)="removeIngredient(ing.ingredientId)">
                 <lucide-icon name="trash-2" [size]="12" aria-hidden="true"></lucide-icon>
               </div>
-            </div>
+            </li>
           }
-        </div>
+        </ul>
       }
 
       <div class="add-ingredient-row">
-        <select class="form-control" [(ngModel)]="newIngredientId" name="newIngredientId">
-          <option value="">Seleccionar ingrediente</option>
-          @for (i of ingredientStore.ingredients(); track i.id) {
-            <option [value]="i.id">{{ i.name }} ({{ i.unit }})</option>
-          }
-        </select>
-        <input type="number" class="form-control qty-input" [(ngModel)]="newIngredientQty" name="newIngredientQty" placeholder="Cant." />
+        <div class="form-group add-ingredient-select">
+          <label for="add-ingredient">Ingrediente</label>
+          <select
+            id="add-ingredient"
+            class="form-control"
+            [(ngModel)]="newIngredientId"
+            (ngModelChange)="addError.set({ ...addError(), ingredient: undefined })"
+            name="newIngredientId"
+            [attr.aria-invalid]="addError().ingredient ? 'true' : null"
+            [attr.aria-describedby]="addError().ingredient ? 'add-ingredient-error' : null"
+          >
+            <option value="">Seleccionar ingrediente</option>
+            @for (i of ingredientStore.ingredients(); track i.id) {
+              <option [value]="i.id">{{ i.name }} ({{ i.unit }})</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="add-quantity">Cantidad</label>
+          <input
+            id="add-quantity"
+            type="number"
+            class="form-control qty-input"
+            [(ngModel)]="newIngredientQty"
+            (ngModelChange)="addError.set({ ...addError(), quantity: undefined })"
+            name="newIngredientQty"
+            min="0.01"
+            step="0.01"
+            [attr.aria-invalid]="addError().quantity ? 'true' : null"
+            [attr.aria-describedby]="addError().quantity ? 'add-quantity-error' : null"
+          />
+        </div>
         <button type="button" class="btn btn-secondary btn-sm" aria-label="Añadir ingrediente" (click)="addIngredient()">
           <lucide-icon name="plus" [size]="14" aria-hidden="true"></lucide-icon>
         </button>
       </div>
-    </div>
+
+      @if (addError().ingredient) {
+        <p id="add-ingredient-error" class="field-error">{{ addError().ingredient }}</p>
+      }
+      @if (addError().quantity) {
+        <p id="add-quantity-error" class="field-error">{{ addError().quantity }}</p>
+      }
+    </fieldset>
 
     <div class="form-actions">
       <a class="btn btn-secondary" [routerLink]="listUrl">Cancelar</a>
