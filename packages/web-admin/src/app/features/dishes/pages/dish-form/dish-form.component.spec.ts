@@ -81,11 +81,64 @@ async function setup(options: SetupOptions = {}) {
   return { harness, component, el, store, service, ingredientStore }
 }
 
+function getByLabel(el: HTMLElement, text: string): HTMLElement | null {
+  const label = Array.from(el.querySelectorAll('label')).find(l => l.textContent?.includes(text))
+  if (!label || !label.htmlFor) return null
+  return el.querySelector<HTMLElement>(`#${label.htmlFor}`)
+}
+
 describe('DishFormComponent', () => {
   it('se crea y renderiza el título "Nuevo plato"', async () => {
     const { component, el } = await setup()
 
     expect(component).toBeTruthy()
     expect(el.textContent).toContain('Nuevo plato')
+  })
+
+  describe('estructura semántica', () => {
+    it('tiene un único h1 con "Nuevo plato" al crear', async () => {
+      const { el } = await setup()
+      const headings = el.querySelectorAll('h1')
+
+      expect(headings.length).toBe(1)
+      expect(headings[0].textContent?.trim()).toBe('Nuevo plato')
+    })
+
+    it('tiene un único h1 con "Editar plato" al editar', async () => {
+      const { el } = await setup({ dish: DISH })
+      const headings = el.querySelectorAll('h1')
+
+      expect(headings.length).toBe(1)
+      expect(headings[0].textContent?.trim()).toBe('Editar plato')
+    })
+
+    it('envuelve los campos en un <form> con novalidate', async () => {
+      const { el } = await setup()
+      const form = el.querySelector('form')
+
+      expect(form).not.toBeNull()
+      expect(form!.hasAttribute('novalidate')).toBe(true)
+      expect(form!.querySelector('input[name="name"]')).not.toBeNull()
+    })
+
+    it.each([
+      ['Nombre del plato', 'INPUT'],
+      ['Precio', 'INPUT'],
+      ['Categoría', 'SELECT'],
+      ['Disponible', 'SELECT'],
+      ['Descripción', 'TEXTAREA']
+    ])('el campo "%s" tiene un <label for> asociado a su control', async (labelText, tag) => {
+      const { el } = await setup()
+      const control = getByLabel(el, labelText)
+
+      expect(control).not.toBeNull()
+      expect(control!.tagName).toBe(tag)
+    })
+
+    it('ya no quedan elementos fake-label, fake-title ni fake-subtitle', async () => {
+      const { el } = await setup()
+
+      expect(el.querySelectorAll('.fake-label, .fake-title, .fake-subtitle').length).toBe(0)
+    })
   })
 })

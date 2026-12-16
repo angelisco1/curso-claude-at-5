@@ -85,7 +85,7 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
   - Commit: `test(web-admin): configura vitest con jsdom para tests de componentes`
   - Nota: no aplica TDD estricto a la configuración en sí; la verificación es que el caso inicial pase en verde. Decisión del agente: DEC02.
 
-- [ ] **T02** · ~12 min · Estructura semántica: `h1`, `<form>` con `novalidate` y `<label for>` en cada campo
+- [x] **T02** · ~12 min · Estructura semántica: `h1`, `<form>` con `novalidate` y `<label for>` en cada campo
   - Test: `dish-form.component.spec.ts` — (a) hay un único `h1` con «Nuevo plato» y, en modo edición, «Editar plato»; (b) existe un `<form>` con `novalidate`; (c) cada uno de los campos nombre, precio, categoría, disponible y descripción tiene un `<label for>` cuyo `id` coincide con el del control (`getByLabel`-equivalente); (d) ya no quedan elementos `.fake-label`, `.fake-title` ni `.fake-subtitle`.
   - Código: `dish-form.component.html` — sustituir `fake-title` por `<h1>`, `fake-label` por `<label for>`, `fake-subtitle` por `<h2>`; envolver todo en `<form (ngSubmit)="onSubmit()" novalidate>`; añadir `id` a los controles; `.ts` sin cambios de lógica. `dish-form.component.css`: renombrar las clases `fake-*` a estilos de `h1`, `label` y `h2` manteniendo el aspecto visual (22 px, 13 px/500, 14 px/600). Convención CLAUDE.md: el estilo `.form-group label` ya existe en `styles.css`.
   - Commit: `feat(web-admin): usa h1, form y label asociados en el formulario de platos`
