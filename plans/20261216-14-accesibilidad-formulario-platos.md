@@ -10,7 +10,7 @@
 - **Estado**: en progreso
 - **Metodología**: TDD. Cada tarea = test (rojo) + código (verde) + refactor + **1 commit** con test y código juntos.
 - **Capas afectadas**: `web-admin` (componente `dish-form`, estilos globales de la app, target de tests unitarios), raíz del monorepo (Playwright, scripts `e2e`, `.gitignore`), tests (Vitest vía `ng test` + Playwright), docs. La API y `web-shared` no se tocan.
-- **Estimación total**: 14 tareas · ~178 min
+- **Estimación total**: 15 tareas · ~186 min
 
 ## 2. Tarea
 
@@ -148,6 +148,11 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
 
 - [ ] **T14** · ~8 min · Verificación final
   - Ejecutar `npm test` (API) y `npm run test -w @resttek/web-admin` completos en verde, `npm run build -w @resttek/web-admin` sin errores, `npm run e2e:admin` en verde (con el seed cargado) y comprobar que existe `test-results/videos/dish-form-keyboard.webm` y que se reproduce completo. Comprobar en `git log` que hay un commit por tarea (T01-T13) y que cada commit de código lleva su test.
+
+- [x] **T15** · ~8 min · Edición por teclado (CA10) · *añadida durante la implementación*
+  - Test: `dish-form.component.spec.ts` (modo edición: título, valores cargados con su etiqueta y `store.update` con el id) y `e2e/web-admin/dish-form.edit.spec.ts` (nuevo: crea un plato por API, lo edita solo con teclado con Enter en un campo y comprueba redirección, listado y API). Ningún test cubría el envío por teclado en edición.
+  - Código: sin cambios en la app (test de regresión del comportamiento de T02-T07).
+  - Commit: `test(web-admin): cubre la edición de platos por teclado (CA10)`
 
 ## 6. Criterios de aceptación
 

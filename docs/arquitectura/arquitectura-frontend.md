@@ -433,7 +433,7 @@ npm run e2e:admin                            # solo web-admin
 npm run e2e:admin -- dish-form.axe.spec.ts   # un spec
 ```
 
-Specs actuales de `web-admin`: `dish-form.smoke`, `dish-form.focus` (Tab, foco visible, no tapado, 24×24), `dish-form.axe` (axe WCAG 2 A/AA y 2.2 AA, contraste de placeholders) y `dish-form.keyboard`.
+Specs actuales de `web-admin`: `dish-form.smoke`, `dish-form.focus` (Tab, foco visible, no tapado, 24×24), `dish-form.axe` (axe WCAG 2 A/AA y 2.2 AA, contraste de placeholders), `dish-form.edit` (edición por teclado) y `dish-form.keyboard`.
 
 **Vídeo de uso solo con teclado**: `npm run e2e:admin -- dish-form.keyboard.spec.ts` genera `test-results/videos/dish-form-keyboard.webm` (no se versiona; se adjunta al PR). Se borra cuando se lanza otro `playwright test` que limpie `test-results/`, así que hay que regenerarlo antes de adjuntarlo.
 

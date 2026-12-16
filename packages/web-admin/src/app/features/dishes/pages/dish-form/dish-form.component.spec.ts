@@ -575,4 +575,36 @@ describe('DishFormComponent', () => {
       expect(ctx.el.querySelector('.fade-in')!.getAttribute('aria-busy')).toBeNull()
     })
   })
+
+  describe('modo edición', () => {
+    it('muestra "Editar plato" y carga los valores en los campos con su etiqueta', async () => {
+      const { el, harness } = await setup({ dish: DISH })
+      await harness.fixture.whenStable()
+      harness.detectChanges()
+      await harness.fixture.whenStable()
+
+      expect(el.querySelector('h1')?.textContent?.trim()).toBe('Editar plato')
+      expect((getByLabel(el, 'Nombre del plato') as HTMLInputElement).value).toBe('Pizza margarita')
+      expect((getByLabel(el, 'Precio') as HTMLInputElement).value).toBe('9.5')
+      expect((getByLabel(el, 'Descripción') as HTMLTextAreaElement).value).toBe('Clásica')
+    })
+
+    it('al enviar llama a store.update con el id del plato y los cambios (no a create)', async () => {
+      const { el, harness, store } = await setup({ dish: DISH })
+      await harness.fixture.whenStable()
+      harness.detectChanges()
+
+      const name = getByLabel(el, 'Nombre del plato') as HTMLInputElement
+      name.value = 'Pizza margarita XL'
+      name.dispatchEvent(new Event('input'))
+      el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+      await harness.fixture.whenStable()
+
+      expect(store.create).not.toHaveBeenCalled()
+      expect(store.update).toHaveBeenCalledTimes(1)
+      expect(store.update.mock.calls[0][0]).toBe(RESTAURANT_ID)
+      expect(store.update.mock.calls[0][1]).toBe('dish-1')
+      expect(store.update.mock.calls[0][2]).toMatchObject({ name: 'Pizza margarita XL', price: 9.5 })
+    })
+  })
 })
