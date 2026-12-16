@@ -7,7 +7,7 @@
 - **Issue**: #14
 - **Tipo**: feature (accesibilidad)
 - **Fecha**: 2026-12-16
-- **Estado**: en progreso
+- **Estado**: implementado
 - **Metodología**: TDD. Cada tarea = test (rojo) + código (verde) + refactor + **1 commit** con test y código juntos.
 - **Capas afectadas**: `web-admin` (componente `dish-form`, estilos globales de la app, target de tests unitarios), raíz del monorepo (Playwright, scripts `e2e`, `.gitignore`), tests (Vitest vía `ng test` + Playwright), docs. La API y `web-shared` no se tocan.
 - **Estimación total**: 15 tareas · ~186 min
@@ -146,7 +146,7 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
   - Código: `docs/arquitectura/arquitectura-frontend.md` (nueva sección «Accesibilidad y tests»: reglas del formulario de platos —labels, botones reales, errores con `aria-describedby`, foco visible—, `ng test` con Vitest/jsdom, e2e con Playwright a nivel de monorepo y cómo añadir otra app al `playwright.config.ts`, cómo ver el vídeo), `CLAUDE.md` (corregir la línea «los frontends no tienen tests configurados» → `web-admin` tiene tests de componente; hay e2e en la raíz con Playwright; comandos `npm run test -w @resttek/web-admin` y `npm run e2e:admin`; aviso de que `npm test` raíz sigue cubriendo solo la API).
   - Commit: `docs(web-admin): documenta los tests y las pautas de accesibilidad del frontend`
 
-- [ ] **T14** · ~8 min · Verificación final
+- [x] **T14** · ~8 min · Verificación final
   - Ejecutar `npm test` (API) y `npm run test -w @resttek/web-admin` completos en verde, `npm run build -w @resttek/web-admin` sin errores, `npm run e2e:admin` en verde (con el seed cargado) y comprobar que existe `test-results/videos/dish-form-keyboard.webm` y que se reproduce completo. Comprobar en `git log` que hay un commit por tarea (T01-T13) y que cada commit de código lleva su test.
 
 - [x] **T15** · ~8 min · Edición por teclado (CA10) · *añadida durante la implementación*
@@ -156,18 +156,18 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
 
 ## 6. Criterios de aceptación
 
-- [ ] **CA01** · **Vídeo de teclado**: existe `test-results/videos/dish-form-keyboard.webm`, generado por `npm run e2e:admin -- dish-form.keyboard.spec.ts`, y en él se ve, en este orden y sin ningún uso del ratón: (1) el recorrido con Tab (y Shift+Tab) por todos los campos con foco visible; (2) el envío con el formulario vacío mostrando los errores de nombre y precio y el foco en «Nombre»; (3) el alta de dos ingredientes y la eliminación de uno; (4) el rellenado de todos los campos, la creación del plato y el plato recién creado en el listado.
-- [ ] **CA02** · El spec de teclado aserta `window.__mouseUsed === false` al terminar (ningún `pointerdown`/`mousedown` durante la prueba) y no usa `click()`, `fill()` ni `selectOption()` sobre el formulario: solo `page.keyboard`.
-- [ ] **CA03** · Dado el formulario de platos, cuando se navega con Tab, entonces el orden es: volver → Nombre → Precio → Categoría → Disponible → Descripción → botones «Quitar …» de los chips (si los hay) → Ingrediente → Cantidad → Añadir ingrediente → Cancelar → Guardar, y todos los elementos enfocables muestran un indicador de foco visible, no tapado por otro elemento.
-- [ ] **CA04** · Dado el formulario vacío, cuando se pulsa Enter en «Guardar» o en un campo, entonces no se llama a la API, se muestran «El nombre es obligatorio» y «El precio debe ser mayor que 0» junto a sus campos (`aria-invalid="true"` y `aria-describedby` al mensaje) y el foco se mueve al primer campo inválido.
-- [ ] **CA05** · Todos los controles tienen nombre accesible mediante `<label for>`; los botones de la página son `<button>` (acciones) o `<a>` (navegación), incluidos Añadir, Quitar y Guardar; los iconos son `aria-hidden`; no quedan `div` con `(click)` en `dish-form.component.html`.
-- [ ] **CA06** · Al añadir o quitar un ingrediente, una región `role="status"` anuncia el cambio, y tras quitarlo el foco pasa al elemento adecuado (siguiente chip, anterior, o el select de ingrediente), nunca se pierde en `body`.
-- [ ] **CA07** · Los errores devueltos por la API se muestran en un elemento `role="alert"`.
-- [ ] **CA08** · `@axe-core/playwright` con etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa` no devuelve violaciones en `/restaurants/rest-1/dishes/new` (vacío y con errores) ni en `/restaurants/rest-1/dishes/<id>/edit` (excluyendo la barra lateral si procede, anotado como pendiente).
-- [ ] **CA09** · Los botones y enlaces del formulario miden al menos 24×24 px (2.5.8) y los textos, placeholders y mensajes de error cumplen contraste ≥ 4,5:1.
-- [ ] **CA10** · El modo edición (`/restaurants/:id/dishes/:dishId/edit`) conserva todo lo anterior: título «Editar plato», campos cargados con su etiqueta y el envío por teclado actualiza el plato.
-- [ ] **CA11** · `npm test` (API) y `npm run test -w @resttek/web-admin` terminan en verde, con tests nuevos que cubren el cambio; `npm run build -w @resttek/web-admin` compila sin errores.
-- [ ] **CA12** · El historial de la rama tiene un commit por tarea (T01-T13), y cada commit de código incluye su test.
+- [x] **CA01** · **Vídeo de teclado**: existe `test-results/videos/dish-form-keyboard.webm`, generado por `npm run e2e:admin -- dish-form.keyboard.spec.ts`, y en él se ve, en este orden y sin ningún uso del ratón: (1) el recorrido con Tab (y Shift+Tab) por todos los campos con foco visible; (2) el envío con el formulario vacío mostrando los errores de nombre y precio y el foco en «Nombre»; (3) el alta de dos ingredientes y la eliminación de uno; (4) el rellenado de todos los campos, la creación del plato y el plato recién creado en el listado.
+- [x] **CA02** · El spec de teclado aserta `window.__mouseUsed === false` al terminar (ningún `pointerdown`/`mousedown` durante la prueba) y no usa `click()`, `fill()` ni `selectOption()` sobre el formulario: solo `page.keyboard`.
+- [x] **CA03** · Dado el formulario de platos, cuando se navega con Tab, entonces el orden es: volver → Nombre → Precio → Categoría → Disponible → Descripción → botones «Quitar …» de los chips (si los hay) → Ingrediente → Cantidad → Añadir ingrediente → Cancelar → Guardar, y todos los elementos enfocables muestran un indicador de foco visible, no tapado por otro elemento.
+- [x] **CA04** · Dado el formulario vacío, cuando se pulsa Enter en «Guardar» o en un campo, entonces no se llama a la API, se muestran «El nombre es obligatorio» y «El precio debe ser mayor que 0» junto a sus campos (`aria-invalid="true"` y `aria-describedby` al mensaje) y el foco se mueve al primer campo inválido.
+- [x] **CA05** · Todos los controles tienen nombre accesible mediante `<label for>`; los botones de la página son `<button>` (acciones) o `<a>` (navegación), incluidos Añadir, Quitar y Guardar; los iconos son `aria-hidden`; no quedan `div` con `(click)` en `dish-form.component.html`.
+- [x] **CA06** · Al añadir o quitar un ingrediente, una región `role="status"` anuncia el cambio, y tras quitarlo el foco pasa al elemento adecuado (siguiente chip, anterior, o el select de ingrediente), nunca se pierde en `body`.
+- [x] **CA07** · Los errores devueltos por la API se muestran en un elemento `role="alert"`.
+- [x] **CA08** · `@axe-core/playwright` con etiquetas `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa` no devuelve violaciones en `/restaurants/rest-1/dishes/new` (vacío y con errores) ni en `/restaurants/rest-1/dishes/<id>/edit` (excluyendo la barra lateral si procede, anotado como pendiente).
+- [x] **CA09** · Los botones y enlaces del formulario miden al menos 24×24 px (2.5.8) y los textos, placeholders y mensajes de error cumplen contraste ≥ 4,5:1.
+- [x] **CA10** · El modo edición (`/restaurants/:id/dishes/:dishId/edit`) conserva todo lo anterior: título «Editar plato», campos cargados con su etiqueta y el envío por teclado actualiza el plato.
+- [x] **CA11** · `npm test` (API) y `npm run test -w @resttek/web-admin` terminan en verde, con tests nuevos que cubren el cambio; `npm run build -w @resttek/web-admin` compila sin errores.
+- [x] **CA12** · El historial de la rama tiene un commit por tarea (T01-T13), y cada commit de código incluye su test.
 
 ## 7. Dudas y decisiones
 
