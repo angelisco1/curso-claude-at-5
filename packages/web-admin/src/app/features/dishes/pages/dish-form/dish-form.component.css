@@ -118,7 +118,7 @@ textarea.form-control {
 
 .field-error {
   font-size: 13px;
-  color: var(--red);
+  color: #f87171; /* rojo claro: >= 4,5:1 sobre --bg-card (var(--red) da ~4,3:1) */
 }
 
 .ingredients-section .field-error {
@@ -169,4 +169,14 @@ select.form-control {
 
 .form-card :is(input, select, textarea, button, a) {
   scroll-margin-block: 24px;
+}
+
+/* --text-muted (~2,8:1) no cumple 1.4.3: dentro del formulario se usa --text-secondary (~5,4:1) */
+.form-control::placeholder {
+  color: var(--text-secondary);
+}
+
+/* El rojo global (~4,0:1 sobre el fondo teñido) no llega a 4,5:1 */
+.alert-error {
+  color: #f87171;
 }
