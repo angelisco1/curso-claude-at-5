@@ -387,8 +387,54 @@ El sistema de diseño es **dark mode** e incluye:
 >
 > | Fichero | Estado respecto a `base.css` |
 > | --- | --- |
-> | `web-admin/src/styles.css` | copia idéntica |
+> | `web-admin/src/styles.css` | copia con la regla global `:focus-visible` añadida y sin `outline: none` en `button`/`.form-control:focus` (issue #14, accesibilidad); el resto, idéntico |
 > | `web-clientes/src/styles.css` | copia idéntica |
 > | `web-empleados/src/styles.css` | copia con 46 líneas propias añadidas |
 >
 > En la práctica hay **cuatro copias del design system** y el fichero de `web-shared` es código muerto. Al tocar un estilo común hay que replicarlo en las tres apps, o se desincronizan.
+
+---
+
+## Accesibilidad y tests
+
+El formulario de platos de `web-admin` (`features/dishes/pages/dish-form`) es la referencia de accesibilidad **WCAG 2.2 AA** del repo (issue #14). Reglas que se siguen y que hay que mantener en el resto de formularios:
+
+- **Estructura**: un `h1` por página, `<form novalidate>` con `(ngSubmit)`, secciones agrupadas con `<fieldset>`/`<legend>`.
+- **Etiquetas**: cada control tiene `<label for>` + `id`; los obligatorios llevan `required`, `aria-required="true"` y el texto «(obligatorio)» (no solo color o asterisco).
+- **Botones y enlaces reales**: acciones con `<button type="button|submit">`, navegación con `<a routerLink>`; nunca `div` con `(click)`. Los iconos de Lucide son decorativos (`aria-hidden="true"`) y un botón solo con icono lleva `aria-label`.
+- **Errores**: validación en cliente propia (`validate()` + `signal`, sin `ReactiveFormsModule`). Cada mensaje lleva `id` y su campo `aria-invalid` + `aria-describedby`; tras un envío inválido el foco va al primer campo inválido. Los errores de la API y de carga usan `role="alert"`.
+- **Estado y foco dinámicos**: una región `role="status"` (`aria-live="polite"`) anuncia añadir/quitar elementos; al quitar uno el foco pasa al siguiente (o anterior, o al control de alta) y nunca se pierde en `body`. Durante el guardado se usa `aria-busy`/`aria-disabled` en lugar de `disabled` para no perder el foco.
+- **Foco visible y objetivos**: la regla global `:focus-visible` (outline de 2 px verde) no se debe anular con `outline: none`; los botones/enlaces miden al menos 24×24 px.
+- **Contraste ≥ 4,5:1**: `--text-muted` (~2,8:1) **no** cumple sobre las tarjetas; en formularios se usa `--text-secondary` para placeholders y ayudas, y `#f87171` para textos de error.
+- **Pendiente** (fuera de la issue): enlace «saltar al contenido» y landmarks del `shell` (WCAG 2.4.1), botón de cerrar sesión sin nombre accesible y contraste de la barra lateral.
+
+### Tests unitarios y de componente (`web-admin`)
+
+`web-admin` tiene target `test` (`@angular/build:unit-test`, runner **Vitest** + **jsdom**). Los componentes se prueban con `TestBed` en modo zoneless, `RouterTestingHarness` y dobles de los stores/servicios (ver `dish-form.component.spec.ts`; los iconos de Lucide hay que registrarlos con `LucideAngularModule.pick({...})`).
+
+```bash
+npm run test -w @resttek/web-admin                                  # todos
+npm run test -w @resttek/web-admin -- --include <fichero.spec.ts>   # uno
+```
+
+`web-empleados` y `web-clientes` siguen sin tests. `npm test` de la raíz solo ejecuta los de la API.
+
+### Tests e2e (Playwright, a nivel de monorepo)
+
+Playwright y `@axe-core/playwright` están instalados en la **raíz**, para poder reutilizarlos en todas las apps:
+
+- `playwright.config.ts`: un *project* por app (hoy solo `web-admin`) y un `webServer` por cada servicio (API :3000 y `web-admin` :4200, con `reuseExistingServer`).
+- `e2e/<app>/*.spec.ts`: specs de cada app. `e2e/shared/`: `fixtures.ts` (login por API, `storageState`, borrado de platos de prueba, guardia de «solo teclado») y `global-setup.ts` (lanza `npm run seed` **solo si faltan datos**, porque el seed no es idempotente con ingredientes/platos).
+- Requiere Chromium de Playwright (`npx playwright install chromium`) y datos del seed (`admin@resttek.com`, restaurante `rest-1`).
+
+```bash
+npm run e2e                                  # todos los proyectos
+npm run e2e:admin                            # solo web-admin
+npm run e2e:admin -- dish-form.axe.spec.ts   # un spec
+```
+
+Specs actuales de `web-admin`: `dish-form.smoke`, `dish-form.focus` (Tab, foco visible, no tapado, 24×24), `dish-form.axe` (axe WCAG 2 A/AA y 2.2 AA, contraste de placeholders) y `dish-form.keyboard`.
+
+**Vídeo de uso solo con teclado**: `npm run e2e:admin -- dish-form.keyboard.spec.ts` genera `test-results/videos/dish-form-keyboard.webm` (no se versiona; se adjunta al PR). Se borra cuando se lanza otro `playwright test` que limpie `test-results/`, así que hay que regenerarlo antes de adjuntarlo.
+
+**Añadir otra app** (p. ej. `web-empleados`): añadir su `webServer` (`npm run dev:empleados`, puerto 4201) y un *project* con `testMatch: 'web-empleados/**/*.spec.ts'` y su `baseURL` en `playwright.config.ts`, y crear los specs en `e2e/web-empleados/` reutilizando `e2e/shared/fixtures.ts`.

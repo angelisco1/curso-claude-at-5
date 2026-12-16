@@ -141,7 +141,7 @@ Orden: infraestructura de tests → semántica HTML → botones reales → ingre
   - Código: sin cambios en la app salvo lo que el test destape (si un `Enter` en un `<select>` o el type-ahead de Chromium se comporta distinto, se ajusta la plantilla, no el test). `e2e/shared/fixtures.ts`: al cerrar el contexto, copia el vídeo a `test-results/videos/dish-form-keyboard.webm` con nombre estable.
   - Commit: `test(web-admin): graba el alta de un plato solo con teclado con playwright`
 
-- [ ] **T13** · ~8 min · Documentación: accesibilidad y tests de `web-admin`
+- [x] **T13** · ~8 min · Documentación: accesibilidad y tests de `web-admin`
   - Test: no aplica (documentación). Verificación manual: los comandos documentados se ejecutan tal cual y los enlaces a ficheros existen.
   - Código: `docs/arquitectura/arquitectura-frontend.md` (nueva sección «Accesibilidad y tests»: reglas del formulario de platos —labels, botones reales, errores con `aria-describedby`, foco visible—, `ng test` con Vitest/jsdom, e2e con Playwright a nivel de monorepo y cómo añadir otra app al `playwright.config.ts`, cómo ver el vídeo), `CLAUDE.md` (corregir la línea «los frontends no tienen tests configurados» → `web-admin` tiene tests de componente; hay e2e en la raíz con Playwright; comandos `npm run test -w @resttek/web-admin` y `npm run e2e:admin`; aviso de que `npm test` raíz sigue cubriendo solo la API).
   - Commit: `docs(web-admin): documenta los tests y las pautas de accesibilidad del frontend`

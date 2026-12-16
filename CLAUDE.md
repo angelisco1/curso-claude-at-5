@@ -19,7 +19,7 @@ npm test                # tests de la API (Vitest)
 
 - Test individual / watch (desde `packages/api`): `npx vitest run src/services/order.service.test.ts`, `npx vitest run -t "nombre del test"`, `npm run test:watch`.
 - Build de un frontend: `npm run build -w @resttek/web-admin` (idem `web-empleados`, `web-clientes`).
-- No hay scripts de lint ni de typecheck, y los frontends no tienen tests configurados (`npm test` solo cubre la API).
+- No hay scripts de lint ni de typecheck. `npm test` de la raíz **solo cubre la API**: `web-admin` tiene tests de componente (Vitest + jsdom, `npm run test -w @resttek/web-admin`) y hay tests e2e con Playwright + axe en la raíz (`npm run e2e` / `npm run e2e:admin`, specs en `e2e/<app>/`, requieren la API y los datos del seed); `web-empleados` y `web-clientes` no tienen tests. Detalle y reglas de accesibilidad en [docs/arquitectura/arquitectura-frontend.md](docs/arquitectura/arquitectura-frontend.md#accesibilidad-y-tests).
 - Credenciales de prueba tras el seed: la contraseña de cada usuario es **su propio email** (`admin@resttek.com`, `gerente1@resttek.com`, `cocinero1@resttek.com`, `camarero1@resttek.com`, `cliente1@resttek.com`…).
 - `scripts/seed-issues.sh` crea issues de GitHub desde `scripts/issues.json` (ver `scripts/README.md`); no tiene que ver con la app.
 
@@ -49,5 +49,5 @@ Angular 21, componentes standalone, signals, sin NgModules ni `zone.js`. Cada ap
 - **`web-admin` y `web-empleados`**: `features/<feature>/{models,pages,services,store}`. Patrón **Store**: servicio `providedIn: 'root'` con signals privadas (`_x`) expuestas con `asReadonly()`, que convierte el `Observable` del service con `firstValueFrom` y mantiene `loading`/`error`; tras crear/editar actualiza la lista con `.update()`. `OrderStore` de `web-empleados` hace polling cada 30 s.
 - **`web-clientes`** es distinta: modelos/servicios centralizados en `core/`, el único store es `CartStore` (local, sin HTTP) y los componentes llaman a los services con `.subscribe()` directamente; el polling (10 s en mis pedidos, 5 s en detalle) usa `setInterval` en el componente.
 - El filtrado por rol en `web-empleados` (`computed` en `ShellComponent`) solo afecta al menú; la autorización real es de la API.
-- **El design system está duplicado**: `web-shared/src/lib/styles/base.css` no lo importa nadie; la copia efectiva está en el `src/styles.css` de cada app (la de `web-empleados` tiene 46 líneas extra). Un cambio de estilo común hay que replicarlo en las tres apps.
+- **El design system está duplicado**: `web-shared/src/lib/styles/base.css` no lo importa nadie; la copia efectiva está en el `src/styles.css` de cada app (la de `web-empleados` tiene 46 líneas extra y la de `web-admin` ya incluye el foco visible global de la issue #14). Un cambio de estilo común hay que replicarlo en las tres apps.
 - Los servicios de `web-clientes` inyectan `API_URL`; los de `web-admin`/`web-empleados` importan `environment.apiUrl` directamente.
