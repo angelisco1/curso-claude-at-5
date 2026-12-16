@@ -47,6 +47,8 @@
       </div>
     </div>
 
+    <div class="sr-only" role="status" aria-live="polite">{{ statusMessage() }}</div>
+
     <fieldset class="ingredients-section">
       <legend><h2>Ingredientes del plato</h2></legend>
 
@@ -55,9 +57,15 @@
           @for (ing of form.ingredients; track ing.ingredientId) {
             <li class="ingredient-chip">
               <span>{{ getIngredientName(ing.ingredientId) }} — {{ ing.quantity }}</span>
-              <div class="chip-remove" (click)="removeIngredient(ing.ingredientId)">
+              <button
+                #removeButton
+                type="button"
+                class="chip-remove"
+                [attr.aria-label]="'Quitar ' + getIngredientName(ing.ingredientId)"
+                (click)="removeIngredient(ing.ingredientId)"
+              >
                 <lucide-icon name="trash-2" [size]="12" aria-hidden="true"></lucide-icon>
-              </div>
+              </button>
             </li>
           }
         </ul>
@@ -67,6 +75,7 @@
         <div class="form-group add-ingredient-select">
           <label for="add-ingredient">Ingrediente</label>
           <select
+            #ingredientSelect
             id="add-ingredient"
             class="form-control"
             [(ngModel)]="newIngredientId"

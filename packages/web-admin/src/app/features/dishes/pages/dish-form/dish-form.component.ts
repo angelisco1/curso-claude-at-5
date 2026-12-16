@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core'
+import { afterNextRender, Component, ElementRef, inject, Injector, OnInit, signal, viewChild, viewChildren } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -21,6 +21,10 @@ export class DishFormComponent implements OnInit {
   readonly ingredientStore = inject(IngredientStore)
   private readonly route = inject(ActivatedRoute)
   private readonly router = inject(Router)
+  private readonly injector = inject(Injector)
+
+  private readonly ingredientSelect = viewChild<ElementRef<HTMLSelectElement>>('ingredientSelect')
+  private readonly removeButtons = viewChildren<ElementRef<HTMLButtonElement>>('removeButton')
 
   isEditing = false
   dishId: string | null = null
@@ -41,6 +45,7 @@ export class DishFormComponent implements OnInit {
 
   newIngredientId = ''
   newIngredientQty = 1
+  statusMessage = signal('')
   addError = signal<{ ingredient?: string, quantity?: string }>({})
 
   get pageTitle(): string {
@@ -108,16 +113,30 @@ export class DishFormComponent implements OnInit {
     this.addError.set(errors)
     if (errors.ingredient || errors.quantity) return
 
+    const addedId = this.newIngredientId
     this.form.ingredients = [
       ...this.form.ingredients,
-      { ingredientId: this.newIngredientId, quantity: this.newIngredientQty }
+      { ingredientId: addedId, quantity: this.newIngredientQty }
     ]
     this.newIngredientId = ''
     this.newIngredientQty = 1
+    this.statusMessage.set(`Ingrediente ${this.getIngredientName(addedId)} añadido`)
+    this.ingredientSelect()?.nativeElement.focus()
   }
 
   removeIngredient(ingredientId: string): void {
+    const index = this.form.ingredients.findIndex(i => i.ingredientId === ingredientId)
     this.form.ingredients = this.form.ingredients.filter(i => i.ingredientId !== ingredientId)
+    this.statusMessage.set(`Ingrediente ${this.getIngredientName(ingredientId)} quitado`)
+
+    afterNextRender(() => {
+      const buttons = this.removeButtons()
+      if (buttons.length === 0) {
+        this.ingredientSelect()?.nativeElement.focus()
+        return
+      }
+      buttons[Math.min(index, buttons.length - 1)].nativeElement.focus()
+    }, { injector: this.injector })
   }
 
   getIngredientName(ingredientId: string): string {

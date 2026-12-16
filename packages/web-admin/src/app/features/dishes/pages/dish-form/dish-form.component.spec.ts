@@ -300,4 +300,91 @@ describe('DishFormComponent', () => {
       expect(getByLabel(el, 'Ingrediente')!.getAttribute('aria-invalid')).not.toBe('true')
     })
   })
+
+  describe('añadir y quitar ingredientes', () => {
+    const THREE: Dish = {
+      ...DISH,
+      ingredients: [
+        { ingredientId: 'ing-1', quantity: 0.3 },
+        { ingredientId: 'ing-2', quantity: 0.2 },
+        { ingredientId: 'ing-3', quantity: 50 }
+      ]
+    }
+
+    const removeButton = (el: HTMLElement, name: string) =>
+      el.querySelector<HTMLButtonElement>(`button[aria-label="Quitar ${name}"]`)
+
+    async function remove(ctx: Awaited<ReturnType<typeof setup>>, name: string) {
+      removeButton(ctx.el, name)!.click()
+      ctx.harness.detectChanges()
+      await ctx.harness.fixture.whenStable()
+      ctx.harness.detectChanges()
+    }
+
+    it('cada chip tiene un <button type="button"> con nombre "Quitar <ingrediente>"', async () => {
+      const { el } = await setup({ dish: DISH })
+      const button = removeButton(el, 'Tomate (kg)')
+
+      expect(button).not.toBeNull()
+      expect(button!.type).toBe('button')
+      expect(el.querySelectorAll('div.chip-remove').length).toBe(0)
+    })
+
+    it('pulsar el botón elimina el ingrediente', async () => {
+      const ctx = await setup({ dish: THREE })
+      await remove(ctx, 'Queso mozzarella (kg)')
+
+      expect(ctx.component.form.ingredients.map(i => i.ingredientId)).toEqual(['ing-1', 'ing-3'])
+      expect(ctx.el.querySelectorAll('fieldset ul > li').length).toBe(2)
+    })
+
+    it('tras quitar uno intermedio el foco pasa al botón del siguiente chip', async () => {
+      const ctx = await setup({ dish: THREE })
+      await remove(ctx, 'Queso mozzarella (kg)')
+
+      expect(document.activeElement).toBe(removeButton(ctx.el, 'Albahaca (g)'))
+    })
+
+    it('tras quitar el último el foco pasa al botón del chip anterior', async () => {
+      const ctx = await setup({ dish: THREE })
+      await remove(ctx, 'Albahaca (g)')
+
+      expect(document.activeElement).toBe(removeButton(ctx.el, 'Queso mozzarella (kg)'))
+    })
+
+    it('tras quitar el único chip el foco pasa al select de ingrediente', async () => {
+      const ctx = await setup({ dish: DISH })
+      await remove(ctx, 'Tomate (kg)')
+
+      expect(document.activeElement).toBe(getByLabel(ctx.el, 'Ingrediente'))
+    })
+
+    it('existe una región role=status aria-live=polite', async () => {
+      const { el } = await setup()
+      const status = el.querySelector('[role="status"]')
+
+      expect(status).not.toBeNull()
+      expect(status!.getAttribute('aria-live')).toBe('polite')
+    })
+
+    it('anuncia el ingrediente quitado', async () => {
+      const ctx = await setup({ dish: DISH })
+      await remove(ctx, 'Tomate (kg)')
+
+      expect(ctx.el.querySelector('[role="status"]')!.textContent).toContain('Ingrediente Tomate (kg) quitado')
+    })
+
+    it('anuncia el ingrediente añadido y devuelve el foco al select', async () => {
+      const ctx = await setup()
+      ctx.component.newIngredientId = 'ing-1'
+      ctx.component.newIngredientQty = 0.3
+      ctx.el.querySelector<HTMLButtonElement>('button[aria-label="Añadir ingrediente"]')!.click()
+      ctx.harness.detectChanges()
+      await ctx.harness.fixture.whenStable()
+      ctx.harness.detectChanges()
+
+      expect(ctx.el.querySelector('[role="status"]')!.textContent).toContain('Ingrediente Tomate (kg) añadido')
+      expect(document.activeElement).toBe(getByLabel(ctx.el, 'Ingrediente'))
+    })
+  })
 })
