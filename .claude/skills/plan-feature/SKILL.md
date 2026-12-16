@@ -2,7 +2,7 @@
 name: plan-feature
 description: Genera un plan de implementación en Markdown (carpeta plans/) para una nueva funcionalidad, un bug, un refactor u otra tarea de desarrollo, a partir de una plantilla. Úsala cuando el usuario pida "planifica", "haz un plan para", "plan de implementación", "cómo abordarías esta issue" o quiera preparar el trabajo antes de programarlo. Solo planifica: no escribe código de la aplicación.
 argument-hint: <nº de issue> <descripción de la funcionalidad o bug>
-allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(date:*), Bash(ls:*), Bash(mkdir:*), Bash(git branch:*), Bash(git log:*), Bash(git status:*)
+allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Bash(date:*), Bash(ls:*), Bash(mkdir:*), Bash(git branch:*), Bash(git log:*), Bash(git status:*), mcp__slack__slack_post_message
 ---
 
 # plan-feature
@@ -42,6 +42,15 @@ Reglas:
 5. **Guardar** el plan en `plans/<yyyyMMdd>-<num_issue>-<breve_descripcion>.md` (crea `plans/` si no existe con `mkdir -p plans`).
 
 6. **Responder al usuario** con: ruta del plan, nombre de rama propuesto, nº de tareas y estimación total, y las dudas pendientes que necesitan su respuesta. No pegues el plan entero en la respuesta.
+
+7. **Avisar por Slack.** Con el plan ya guardado, publica un mensaje en el canal `curso-cc5` (ID `C0CT545TW3T`) con la herramienta `mcp__slack__slack_post_message` (`channel_id`: `C0CT545TW3T`). Si la herramienta no está disponible (p. ej. aparece diferida), cárgala antes con `ToolSearch` (`select:mcp__slack__slack_post_message`). El mensaje, breve y en español, incluye: issue, ruta del plan, rama propuesta, nº de tareas con la estimación total y cuántas dudas quedan pendientes de respuesta. Ejemplo:
+
+   ```
+   📝 Plan listo: issue #12 — plans/20261215-12-autenticacion-jwt.md
+   Rama propuesta: 12-autenticacion-jwt · 9 tareas (~90 min) · 2 dudas pendientes
+   ```
+
+   Si el envío falla (token, canal, permisos), no falles el plan: dilo en la respuesta al usuario y sigue. Este aviso es lo último que haces.
 
 ## Cómo rellenar cada sección
 

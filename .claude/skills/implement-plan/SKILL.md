@@ -2,7 +2,7 @@
 name: implement-plan
 description: Implementa un plan de plans/ (generado con plan-feature) tarea a tarea con TDD estricto, en una rama nueva sacada de development, marcando cada checkbox del plan y haciendo un commit por tarea; al final valida los criterios de aceptación. Úsala cuando el usuario pida "implementar" el plan que se le pasa.
 argument-hint: <ruta del plan, p. ej. plans/20261215-12-autenticacion-jwt.md>
-allowed-tools: Read, Write, Edit, Glob, Grep, Skill, AskUserQuestion, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(git checkout:*), Bash(git switch:*), Bash(git rev-parse:*), Bash(git show-ref:*), Bash(npm test:*), Bash(npx vitest:*), Bash(npm start:*), Bash(node:*), Bash(curl:*), Bash(ls:*), Bash(mkdir:*), Bash(date:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Skill, AskUserQuestion, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(git checkout:*), Bash(git switch:*), Bash(git rev-parse:*), Bash(git show-ref:*), Bash(npm test:*), Bash(npx vitest:*), Bash(npm start:*), Bash(node:*), Bash(curl:*), Bash(ls:*), Bash(mkdir:*), Bash(date:*), mcp__slack__slack_post_message
 ---
 
 # implement-plan
@@ -93,3 +93,14 @@ Breve (en español), con:
 - Criterios de aceptación validados y, si los hay, los que quedan pendientes y por qué.
 - Dudas del plan que seguían pendientes y la propuesta por defecto que se aplicó, y tareas añadidas durante la implementación.
 - Recordatorio de que **no se ha hecho push**.
+
+## 7. Avisar por Slack
+
+Al terminar la implementación (tras validar los criterios y antes de dar el resumen final), publica un mensaje en el canal `curso-cc5` (ID `C0CT545TW3T`) con la herramienta `mcp__slack__slack_post_message` (`channel_id`: `C0CT545TW3T`). Si la herramienta no está disponible (p. ej. aparece diferida), cárgala antes con `ToolSearch` (`select:mcp__slack__slack_post_message`). El mensaje, breve y en español, incluye: ruta del plan, rama, tareas completadas (`n/n`), nº de commits, criterios validados (`n/n`) y los pendientes si los hay. Indica claramente si terminó **completa** o **con pendientes**, y que no se ha hecho push. Ejemplo:
+
+```
+✅ Implementación terminada: plans/20261215-12-autenticacion-jwt.md
+Rama: 12-autenticacion-jwt · 9/9 tareas · 10 commits · 7/7 criterios validados · sin push
+```
+
+Si el envío falla (token, canal, permisos), no falles la implementación: dilo en el resumen al usuario. Si te paras a mitad por un bloqueo y preguntas al usuario, **no** envíes el aviso de "terminada": solo se avisa al completar (o al cerrar con pendientes).
