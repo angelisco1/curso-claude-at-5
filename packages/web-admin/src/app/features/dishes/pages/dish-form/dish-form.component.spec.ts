@@ -387,4 +387,113 @@ describe('DishFormComponent', () => {
       expect(document.activeElement).toBe(getByLabel(ctx.el, 'Ingrediente'))
     })
   })
+
+  describe('validación en cliente', () => {
+    type Ctx = Awaited<ReturnType<typeof setup>>
+
+    const nameInput = (ctx: Ctx) => getByLabel(ctx.el, 'Nombre del plato') as HTMLInputElement
+    const priceInput = (ctx: Ctx) => getByLabel(ctx.el, 'Precio') as HTMLInputElement
+
+    async function type(ctx: Ctx, input: HTMLInputElement, value: string) {
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      ctx.harness.detectChanges()
+      await ctx.harness.fixture.whenStable()
+      ctx.harness.detectChanges()
+    }
+
+    async function submit(ctx: Ctx) {
+      ctx.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+      ctx.harness.detectChanges()
+      await ctx.harness.fixture.whenStable()
+      ctx.harness.detectChanges()
+    }
+
+    const errorOf = (ctx: Ctx, input: HTMLElement) => {
+      const id = input.getAttribute('aria-describedby')
+      return id ? ctx.el.querySelector(`#${id}`) : null
+    }
+
+    it('enviar con nombre vacío y precio 0 no llama a store.create', async () => {
+      const ctx = await setup()
+      await submit(ctx)
+
+      expect(ctx.store.create).not.toHaveBeenCalled()
+    })
+
+    it('muestra los mensajes "El nombre es obligatorio" y "El precio debe ser mayor que 0"', async () => {
+      const ctx = await setup()
+      await submit(ctx)
+
+      expect(errorOf(ctx, nameInput(ctx))?.textContent).toContain('El nombre es obligatorio')
+      expect(errorOf(ctx, priceInput(ctx))?.textContent).toContain('El precio debe ser mayor que 0')
+    })
+
+    it('los campos inválidos tienen aria-invalid y aria-describedby al id de su mensaje', async () => {
+      const ctx = await setup()
+      await submit(ctx)
+
+      expect(nameInput(ctx).getAttribute('aria-invalid')).toBe('true')
+      expect(nameInput(ctx).getAttribute('aria-describedby')).toBe('name-error')
+      expect(priceInput(ctx).getAttribute('aria-invalid')).toBe('true')
+      expect(priceInput(ctx).getAttribute('aria-describedby')).toBe('price-error')
+    })
+
+    it('antes de enviar no hay errores y aria-invalid es false', async () => {
+      const ctx = await setup()
+
+      expect(ctx.el.querySelectorAll('.field-error').length).toBe(0)
+      expect(nameInput(ctx).getAttribute('aria-invalid')).toBe('false')
+    })
+
+    it('los campos obligatorios llevan required, aria-required y "(obligatorio)" en su etiqueta', async () => {
+      const { el } = await setup()
+
+      for (const text of ['Nombre del plato', 'Precio']) {
+        const label = Array.from(el.querySelectorAll('label')).find(l => l.textContent?.includes(text))!
+        const control = el.querySelector<HTMLInputElement>(`#${label.htmlFor}`)!
+
+        expect(control.required).toBe(true)
+        expect(control.getAttribute('aria-required')).toBe('true')
+        expect(label.textContent).toContain('(obligatorio)')
+      }
+    })
+
+    it('al corregir un campo desaparece su mensaje y aria-invalid pasa a false', async () => {
+      const ctx = await setup()
+      await submit(ctx)
+
+      await type(ctx, nameInput(ctx), 'Tarta')
+
+      expect(ctx.el.querySelector('#name-error')).toBeNull()
+      expect(nameInput(ctx).getAttribute('aria-invalid')).toBe('false')
+      expect(ctx.el.querySelector('#price-error')).not.toBeNull()
+
+      await type(ctx, priceInput(ctx), '6.5')
+
+      expect(ctx.el.querySelector('#price-error')).toBeNull()
+      expect(priceInput(ctx).getAttribute('aria-invalid')).toBe('false')
+    })
+
+    it('un nombre con solo espacios sigue siendo inválido', async () => {
+      const ctx = await setup()
+      await type(ctx, nameInput(ctx), '   ')
+      await type(ctx, priceInput(ctx), '6.5')
+      await submit(ctx)
+
+      expect(ctx.store.create).not.toHaveBeenCalled()
+      expect(ctx.el.querySelector('#name-error')).not.toBeNull()
+      expect(ctx.el.querySelector('#price-error')).toBeNull()
+    })
+
+    it('con datos válidos llama a store.create', async () => {
+      const ctx = await setup()
+      await type(ctx, nameInput(ctx), 'Tarta de queso')
+      await type(ctx, priceInput(ctx), '6.5')
+      await submit(ctx)
+
+      expect(ctx.store.create).toHaveBeenCalledTimes(1)
+      expect(ctx.store.create.mock.calls[0][1]).toMatchObject({ name: 'Tarta de queso', price: 6.5 })
+    })
+  })
 })

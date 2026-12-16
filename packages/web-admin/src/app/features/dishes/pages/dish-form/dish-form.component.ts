@@ -8,6 +8,11 @@ import { DishService } from '../../services/dish.service'
 import { IngredientStore } from '../../../ingredients/store/ingredient.store'
 import type { CreateDishDto, DishCategory } from '../../models/dish.model'
 
+interface FieldErrors {
+  name?: string
+  price?: string
+}
+
 @Component({
   selector: 'app-dish-form',
   standalone: true,
@@ -45,6 +50,8 @@ export class DishFormComponent implements OnInit {
 
   newIngredientId = ''
   newIngredientQty = 1
+  fieldErrors = signal<FieldErrors>({})
+  private submitted = false
   statusMessage = signal('')
   addError = signal<{ ingredient?: string, quantity?: string }>({})
 
@@ -144,7 +151,29 @@ export class DishFormComponent implements OnInit {
     return ingredient ? `${ingredient.name} (${ingredient.unit})` : ingredientId
   }
 
+  validate(): FieldErrors {
+    const errors: FieldErrors = {}
+    if (!this.form.name || this.form.name.trim() === '') {
+      errors.name = 'El nombre es obligatorio'
+    }
+    if (!(this.form.price > 0)) {
+      errors.price = 'El precio debe ser mayor que 0'
+    }
+    return errors
+  }
+
+  onFieldChange(): void {
+    if (this.submitted) {
+      this.fieldErrors.set(this.validate())
+    }
+  }
+
   async onSubmit(): Promise<void> {
+    this.submitted = true
+    const errors = this.validate()
+    this.fieldErrors.set(errors)
+    if (errors.name || errors.price) return
+
     this.error.set(null)
     this.loading.set(true)
     try {

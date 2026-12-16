@@ -113,9 +113,17 @@ textarea.form-control {
 }
 
 .field-error {
-  margin-top: 8px;
   font-size: 13px;
   color: var(--red);
+}
+
+.ingredients-section .field-error {
+  margin-top: 8px;
+}
+
+.required {
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .qty-input {
