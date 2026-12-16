@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 import { RouterTestingHarness } from '@angular/router/testing'
 import { LucideAngularModule, ChevronLeft, Plus, Trash2 } from 'lucide-angular'
-import { of } from 'rxjs'
+import { NEVER, of, throwError, type Observable } from 'rxjs'
 import { vi } from 'vitest'
 import { DishFormComponent } from './dish-form.component'
 import { DishStore } from '../../store/dish.store'
@@ -35,6 +35,7 @@ const DISH: Dish = {
 
 interface SetupOptions {
   dish?: Dish
+  getById?: Observable<Dish>
 }
 
 async function setup(options: SetupOptions = {}) {
@@ -42,7 +43,7 @@ async function setup(options: SetupOptions = {}) {
     create: vi.fn().mockResolvedValue(undefined),
     update: vi.fn().mockResolvedValue(undefined)
   }
-  const service = { getById: vi.fn().mockReturnValue(of(options.dish ?? DISH)) }
+  const service = { getById: vi.fn().mockReturnValue(options.getById ?? of(options.dish ?? DISH)) }
   const ingredientStore = {
     ingredients: signal<Ingredient[]>(INGREDIENTS).asReadonly(),
     loadByRestaurant: vi.fn()
@@ -494,6 +495,84 @@ describe('DishFormComponent', () => {
 
       expect(ctx.store.create).toHaveBeenCalledTimes(1)
       expect(ctx.store.create.mock.calls[0][1]).toMatchObject({ name: 'Tarta de queso', price: 6.5 })
+    })
+  })
+
+  describe('foco, errores de la API y estado de carga', () => {
+    type Ctx = Awaited<ReturnType<typeof setup>>
+
+    async function settle(ctx: Ctx) {
+      ctx.harness.detectChanges()
+      await ctx.harness.fixture.whenStable()
+      ctx.harness.detectChanges()
+    }
+
+    async function submit(ctx: Ctx) {
+      ctx.el.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+      await settle(ctx)
+    }
+
+    async function type(ctx: Ctx, input: HTMLInputElement, value: string) {
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      await settle(ctx)
+    }
+
+    it('tras enviar vacío el foco está en "Nombre"', async () => {
+      const ctx = await setup()
+      await submit(ctx)
+
+      expect(document.activeElement).toBe(getByLabel(ctx.el, 'Nombre del plato'))
+    })
+
+    it('si solo el precio es inválido el foco está en "Precio"', async () => {
+      const ctx = await setup()
+      await type(ctx, getByLabel(ctx.el, 'Nombre del plato') as HTMLInputElement, 'Tarta')
+      await submit(ctx)
+
+      expect(document.activeElement).toBe(getByLabel(ctx.el, 'Precio'))
+    })
+
+    it('el error de la API se muestra en un elemento role=alert', async () => {
+      const ctx = await setup()
+      ctx.store.create.mockRejectedValue({ error: { message: 'Precio inválido' } })
+      await type(ctx, getByLabel(ctx.el, 'Nombre del plato') as HTMLInputElement, 'Tarta')
+      await type(ctx, getByLabel(ctx.el, 'Precio') as HTMLInputElement, '6.5')
+      await submit(ctx)
+
+      const alert = ctx.el.querySelector('[role="alert"]')
+      expect(alert?.textContent).toContain('Precio inválido')
+    })
+
+    it('mientras guarda, un segundo envío no vuelve a llamar al store', async () => {
+      const ctx = await setup()
+      let resolve!: () => void
+      ctx.store.create.mockReturnValue(new Promise<void>(r => (resolve = r)))
+      await type(ctx, getByLabel(ctx.el, 'Nombre del plato') as HTMLInputElement, 'Tarta')
+      await type(ctx, getByLabel(ctx.el, 'Precio') as HTMLInputElement, '6.5')
+
+      await submit(ctx)
+      await submit(ctx)
+
+      const button = ctx.el.querySelector('button[type="submit"]')!
+      expect(button.getAttribute('aria-busy')).toBe('true')
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(ctx.store.create).toHaveBeenCalledTimes(1)
+      resolve()
+    })
+
+    it('en edición, mientras se carga el plato el contenedor tiene aria-busy', async () => {
+      const ctx = await setup({ dish: DISH, getById: NEVER })
+
+      expect(ctx.el.querySelector('.fade-in')!.getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('en edición, si falla la carga el error es role=alert', async () => {
+      const ctx = await setup({ dish: DISH, getById: throwError(() => new Error('fallo')) })
+      await settle(ctx)
+
+      expect(ctx.el.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar el plato.')
+      expect(ctx.el.querySelector('.fade-in')!.getAttribute('aria-busy')).toBeNull()
     })
   })
 })

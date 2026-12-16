@@ -28,6 +28,8 @@ export class DishFormComponent implements OnInit {
   private readonly router = inject(Router)
   private readonly injector = inject(Injector)
 
+  private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput')
+  private readonly priceInput = viewChild<ElementRef<HTMLInputElement>>('priceInput')
   private readonly ingredientSelect = viewChild<ElementRef<HTMLSelectElement>>('ingredientSelect')
   private readonly removeButtons = viewChildren<ElementRef<HTMLButtonElement>>('removeButton')
 
@@ -169,10 +171,16 @@ export class DishFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
+    if (this.loading()) return
+
     this.submitted = true
     const errors = this.validate()
     this.fieldErrors.set(errors)
-    if (errors.name || errors.price) return
+    if (errors.name || errors.price) {
+      const firstInvalid = errors.name ? this.nameInput() : this.priceInput()
+      firstInvalid?.nativeElement.focus()
+      return
+    }
 
     this.error.set(null)
     this.loading.set(true)

@@ -1,4 +1,4 @@
-<div class="fade-in">
+<div class="fade-in" [attr.aria-busy]="loading() ? 'true' : null">
   <div class="page-header">
     <div class="header-back">
       <a [routerLink]="listUrl" class="back-link" aria-label="Volver al listado de platos">
@@ -9,7 +9,7 @@
   </div>
 
   @if (error()) {
-    <div class="alert-error">{{ error() }}</div>
+    <div class="alert-error" role="alert">{{ error() }}</div>
   }
 
   <form class="card form-card" (ngSubmit)="onSubmit()" novalidate>
@@ -17,6 +17,7 @@
       <div class="form-group">
         <label for="dish-name">Nombre del plato <span class="required">(obligatorio)</span></label>
         <input
+          #nameInput
           id="dish-name"
           type="text"
           class="form-control"
@@ -37,6 +38,7 @@
       <div class="form-group">
         <label for="dish-price">Precio (€) <span class="required">(obligatorio)</span></label>
         <input
+          #priceInput
           id="dish-price"
           type="number"
           class="form-control"
