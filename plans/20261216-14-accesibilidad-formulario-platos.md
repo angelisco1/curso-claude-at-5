@@ -7,7 +7,7 @@
 - **Issue**: #14
 - **Tipo**: feature (accesibilidad)
 - **Fecha**: 2026-12-16
-- **Estado**: borrador
+- **Estado**: en progreso
 - **Metodología**: TDD. Cada tarea = test (rojo) + código (verde) + refactor + **1 commit** con test y código juntos.
 - **Capas afectadas**: `web-admin` (componente `dish-form`, estilos globales de la app, target de tests unitarios), raíz del monorepo (Playwright, scripts `e2e`, `.gitignore`), tests (Vitest vía `ng test` + Playwright), docs. La API y `web-shared` no se tocan.
 - **Estimación total**: 14 tareas · ~178 min
@@ -79,7 +79,7 @@ Ciclo de cada tarea (adaptado a `web-admin`: los tests unitarios se ejecutan con
 
 Orden: infraestructura de tests → semántica HTML → botones reales → ingredientes → validación y foco → infraestructura e2e → estilos (foco, tamaño, contraste) → vídeo → docs → verificación.
 
-- [ ] **T01** · ~12 min · Configurar tests unitarios en `web-admin` (target `test` con Vitest + jsdom)
+- [x] **T01** · ~12 min · Configurar tests unitarios en `web-admin` (target `test` con Vitest + jsdom)
   - Test: `packages/web-admin/src/app/features/dishes/pages/dish-form/dish-form.component.spec.ts` (nuevo) — helper `setup()` con `TestBed` (zoneless, `provideRouter([])`, stubs de `DishStore`, `DishService` e `IngredientStore`, `ActivatedRoute` con `restaurantId`, iconos Lucide registrados). Caso inicial: «el componente se crea y renderiza el título "Nuevo plato"» (rojo porque `ng test` aún no existe).
   - Código: `packages/web-admin/angular.json` (target `test` con `@angular/build:unit-test`, `tsConfig: tsconfig.spec.json`, runner `vitest`), `packages/web-admin/package.json` (script `"test": "ng test"` y `jsdom` en `devDependencies`).
   - Commit: `test(web-admin): configura vitest con jsdom para tests de componentes`
