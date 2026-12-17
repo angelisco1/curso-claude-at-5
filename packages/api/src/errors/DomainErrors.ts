@@ -198,3 +198,9 @@ export class TableNotFoundError extends AppError {
     super('Table not found')
   }
 }
+
+export class InvalidPeopleCountError extends AppError {
+  constructor() {
+    super('Number of people must be an integer greater than or equal to 1')
+  }
+}
