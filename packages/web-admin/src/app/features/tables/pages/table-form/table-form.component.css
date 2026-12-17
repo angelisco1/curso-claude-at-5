@@ -1,0 +1,80 @@
+.header-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-back h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.back-link {
+  color: var(--text-muted);
+  display: flex;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+
+.back-link:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.form-card {
+  max-width: 700px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-full {
+  grid-column: 1 / -1;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.field-error {
+  font-size: 13px;
+  color: #f87171; /* rojo claro: >= 4,5:1 sobre --bg-card (var(--red) da ~4,3:1) */
+}
+
+.required {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.btn {
+  cursor: pointer;
+}
+
+.form-card :is(input, select, textarea, button, a) {
+  scroll-margin-block: 24px;
+}
+
+/* --text-muted (~2,8:1) no cumple 1.4.3: dentro del formulario se usa --text-secondary (~5,4:1) */
+.form-control::placeholder {
+  color: var(--text-secondary);
+}
+
+/* El rojo global (~4,0:1 sobre el fondo teñido) no llega a 4,5:1 */
+.alert-error {
+  color: #f87171;
+}
