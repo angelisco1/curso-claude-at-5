@@ -1,0 +1,60 @@
+<div class="page-header">
+  <h1>Mesas</h1>
+</div>
+
+<ul class="legend" aria-label="Leyenda de estados">
+  @for (status of statuses; track status.value) {
+    <li class="legend-item">
+      <span class="legend-dot status-{{ status.value }}" aria-hidden="true"></span>
+      {{ status.label }}
+    </li>
+  }
+</ul>
+
+<div class="sr-only" role="status" aria-live="polite">{{ announcement() }}</div>
+
+@if (tableStore.loading() && tableStore.tables().length === 0) {
+  <div class="spinner"></div>
+}
+
+@if (tableStore.error()) {
+  <div class="alert-error" role="alert">{{ tableStore.error() }}</div>
+}
+
+@if (!tableStore.loading() || tableStore.tables().length > 0) {
+  @if (tableStore.tables().length === 0) {
+    <div class="empty-state">
+      <p>Este restaurante no tiene mesas</p>
+    </div>
+  } @else {
+    <ul class="tables-grid">
+      @for (table of tableStore.tables(); track table.id) {
+        <li class="table-card status-border-{{ table.status }}">
+          <div class="table-header">
+            <h2 class="table-title">Mesa {{ table.number }}</h2>
+            <span class="status-badge status-{{ table.status }}">{{ statusLabel(table.status) }}</span>
+          </div>
+          <p class="table-meta">
+            Capacidad: {{ table.capacity }} {{ table.capacity === 1 ? 'persona' : 'personas' }}
+          </p>
+          @if (table.description) {
+            <p class="table-description">{{ table.description }}</p>
+          }
+          <div class="status-actions" role="group" [attr.aria-label]="'Cambiar el estado de la mesa ' + table.number">
+            @for (status of statuses; track status.value) {
+              <button
+                type="button"
+                class="btn btn-sm btn-secondary status-btn"
+                [class.active]="table.status === status.value"
+                [attr.aria-pressed]="table.status === status.value"
+                (click)="changeStatus(table, status.value)"
+              >
+                {{ status.label }}
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}
