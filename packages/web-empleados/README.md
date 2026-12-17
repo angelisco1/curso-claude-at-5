@@ -28,6 +28,7 @@ La aplicación estará disponible en `http://localhost:4201`
 ### Camarero
 - **Barra**: Ve bebidas pendientes y puede marcarlas como "Listo"
 - **Salón**: Ve productos listos para entregar y puede marcarlos como "Entregado"
+- **Mesas**: Ve el plano de mesas, cambia su estado (libre, ocupada, reservada) y ve los pedidos de las mesas ocupadas
 
 ### Cocinero
 - **Cocina**: Ve platos pendientes y en preparación, puede:
@@ -35,7 +36,7 @@ La aplicación estará disponible en `http://localhost:4201`
   - Marcar como "Listo" (preparando → listo)
 
 ### Gerente
-- Acceso completo a todas las secciones: Cocina, Barra y Salón
+- Acceso completo a todas las secciones: Cocina, Barra, Salón y Mesas
 - Puede realizar todas las acciones disponibles
 
 ## Estados de los Items
@@ -49,7 +50,7 @@ La aplicación estará disponible en `http://localhost:4201`
 
 ## Características
 
-- **Auto-refresh**: Los pedidos se actualizan automáticamente cada 30 segundos
+- **Auto-refresh**: Los pedidos y las mesas se actualizan automáticamente cada 30 segundos
 - **Diseño responsive**: Interfaz optimizada para tablets y pantallas de cocina
 - **Notificaciones visuales**: Badges de color según estado del item
 
@@ -60,11 +61,16 @@ src/app/
 ├── core/
 │   └── layout/           # Shell component (sidebar + main content)
 └── features/
-    └── orders/
-        ├── models/      # Interfaces de Order, OrderItem
-        ├── services/    # OrderService (API calls)
-        ├── store/       # OrderStore (state management con signals)
-        └── pages/       # Cocina, Barra, Salon
+    ├── orders/
+    │   ├── models/      # Interfaces de Order, OrderItem
+    │   ├── services/    # OrderService (API calls)
+    │   ├── store/       # OrderStore (state management con signals)
+    │   └── pages/       # Cocina, Barra, Salon
+    └── tables/
+        ├── models/      # Interfaz de Table
+        ├── services/    # TableService (API calls)
+        ├── store/       # TableStore (polling cada 30 s)
+        └── pages/       # Mesas
 ```
 
 ## API Endpoints
@@ -75,6 +81,8 @@ La aplicación consume los siguientes endpoints del backend:
 |--------|----------|-------------|
 | GET | `/api/v1/orders/active?restaurantId=` | Obtener pedidos activos |
 | PATCH | `/api/v1/orders/:orderId/items/:itemId/status` | Actualizar estado de item |
+| GET | `/api/v1/restaurants/:restaurantId/tables` | Listar las mesas del restaurante |
+| PATCH | `/api/v1/restaurants/:restaurantId/tables/:id/status` | Cambiar el estado de una mesa |
 
 ## Build
 

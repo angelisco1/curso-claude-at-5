@@ -51,16 +51,18 @@ src/app/
 ├── app.config.ts
 ├── app.routes.ts
 ├── core/
+│   ├── guards/            → table.guard.ts (exige mesa elegida antes de la carta)
 │   ├── layout/            → shell.component.ts
-│   ├── models/            → dish, order, restaurant
-│   ├── services/          → dish, order, restaurant
+│   ├── models/            → dish, order, restaurant, table
+│   ├── services/          → dish, order, restaurant, table
 │   └── store/             → cart.store.ts
 └── features/
     ├── cart/cart.component.ts
     ├── menu/restaurant-menu.component.ts
     ├── orders/my-orders.component.ts
     ├── orders/order-detail.component.ts
-    └── restaurants/restaurant-list.component.ts
+    ├── restaurants/restaurant-list.component.ts
+    └── tables/select-table.component.ts
 ```
 
 Ninguna de las tres aplicaciones tiene carpeta `shared/` propia: lo compartido vive en `@resttek/web-shared`.
@@ -110,9 +112,9 @@ Caso particular en `web-empleados`:
 
 ### `web-clientes`: el patrón Store casi no se usa
 
-En `web-clientes` el patrón Store **no es la norma**: el único store real es `CartStore`, y es puramente local (sin HTTP) — vacía el carrito si añades un plato de otro restaurante, pero no envuelve ninguna llamada a la API.
+En `web-clientes` el patrón Store **no es la norma**: el único store real es `CartStore`, y es puramente local (sin HTTP) — vacía el carrito si añades un plato de otro restaurante y guarda la mesa elegida (`selectedTable`) para enviar su `tableId` en el pedido, pero no envuelve ninguna llamada a la API.
 
-Para todo lo demás (restaurantes, carta/platos, confirmación y consulta de pedidos) los componentes de `features/` inyectan el `*Service` correspondiente directamente y llaman a sus métodos con `.subscribe({ next, error })`, sin pasar por ningún store ni por `firstValueFrom`:
+Para todo lo demás (restaurantes, mesas, carta/platos, confirmación y consulta de pedidos) los componentes de `features/` inyectan el `*Service` correspondiente directamente y llaman a sus métodos con `.subscribe({ next, error })`, sin pasar por ningún store ni por `firstValueFrom`:
 
 - `restaurant-list.component.ts` → `RestaurantService.getAll()`
 - `restaurant-menu.component.ts` → `RestaurantService.getById()` y `DishService.getByRestaurant()`
@@ -327,6 +329,9 @@ export class ShellComponent {
         this.userRole() === 'camarero' || this.userRole() === 'manager'
     )
     readonly canSeeSalon = computed(() =>
+        this.userRole() === 'camarero' || this.userRole() === 'manager'
+    )
+    readonly canSeeMesas = computed(() =>
         this.userRole() === 'camarero' || this.userRole() === 'manager'
     )
 

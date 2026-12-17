@@ -102,9 +102,9 @@ Tras ejecutar `npm run seed`, estas credenciales están disponibles. **La contra
 | **Gerente** (`manager`) | `gerente2@resttek.com` | rest-2 | web-admin, web-empleados |
 | **Cocinero** | `cocinero1@resttek.com` | rest-1 | web-empleados (cocina) |
 | **Cocinero** | `cocinero2@resttek.com` | rest-2 | web-empleados (cocina) |
-| **Camarero** | `camarero1@resttek.com` | rest-1 | web-empleados (barra, salón) |
-| **Camarero** | `camarero2@resttek.com` | rest-1 | web-empleados (barra, salón) |
-| **Camarero** | `camarero3@resttek.com` | rest-2 | web-empleados (barra, salón) |
+| **Camarero** | `camarero1@resttek.com` | rest-1 | web-empleados (barra, salón, mesas) |
+| **Camarero** | `camarero2@resttek.com` | rest-1 | web-empleados (barra, salón, mesas) |
+| **Camarero** | `camarero3@resttek.com` | rest-2 | web-empleados (barra, salón, mesas) |
 | **Cliente** | `cliente1@resttek.com` | — | web-clientes |
 | **Cliente** | `cliente2@resttek.com` | — | web-clientes |
 
@@ -129,7 +129,7 @@ Por ejemplo, para entrar como admin: usuario `admin@resttek.com`, contraseña `a
 1. Accede a `http://localhost:4202`
 2. Regístrate con una cuenta nueva o usa las credenciales de cliente
 3. Navega los restaurantes disponibles
-4. Entra en un restaurante → ve la carta
+4. Entra en un restaurante → indica el nº de personas y elige una mesa libre → «Continuar a la carta»
 5. Añade platos al carrito y realiza un pedido
 6. Consulta el estado en **Mis Pedidos**
 
@@ -140,6 +140,7 @@ Por ejemplo, para entrar como admin: usuario `admin@resttek.com`, contraseña `a
 3. Verás los pedidos pendientes → marca un ítem como "Preparando" → "Listo"
 4. Inicia sesión como camarero → accedes a **Barra** y **Salón**
 5. En Salón, entrega los ítems que están listos
+6. En **Mesas** (camarero o gerente), consulta el plano, cambia el estado de una mesa y ve los pedidos de las ocupadas
 
 ---
 

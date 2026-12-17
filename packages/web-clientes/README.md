@@ -28,6 +28,10 @@ La aplicación estará disponible en `http://localhost:4202`
 ### Restaurantes
 - Listado de restaurantes disponibles.
 
+### Mesa
+- Antes de ver la carta, el cliente indica el nº de personas, ve las mesas libres con capacidad suficiente y elige una; al pulsar «Continuar a la carta» la mesa queda ocupada. La pestaña «Tengo una reserva» aparece deshabilitada («Próximamente»).
+- El pedido se envía con el `tableId` de la mesa elegida. La mesa se guarda solo en memoria: al recargar la página hay que volver a elegir.
+
 ### Carta
 - Consulta de la carta de un restaurante (platos por categoría: entrante, principal, postre, bebida).
 
@@ -45,11 +49,13 @@ La aplicación estará disponible en `http://localhost:4202`
 src/app/
 ├── core/
 │   ├── layout/      # Shell component (navegación)
-│   ├── models/       # Interfaces de Restaurant, Dish, Order
-│   ├── services/     # RestaurantService, DishService, OrderService (API calls)
-│   └── store/         # CartStore (estado del carrito, local, sin HTTP)
+│   ├── guards/        # tableGuard (exige mesa elegida antes de la carta)
+│   ├── models/       # Interfaces de Restaurant, Dish, Order, Table
+│   ├── services/     # RestaurantService, DishService, OrderService, TableService (API calls)
+│   └── store/         # CartStore (carrito y mesa elegida, local, sin HTTP)
 └── features/
     ├── restaurants/   # Listado de restaurantes
+    ├── tables/        # Elección de mesa por nº de personas
     ├── menu/          # Carta de un restaurante
     ├── cart/           # Carrito y confirmación de pedido
     └── orders/         # Mis pedidos y detalle de pedido

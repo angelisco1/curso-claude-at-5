@@ -30,10 +30,13 @@ Vista general con el listado de restaurantes.
 
 ### Restaurantes
 - Listado, alta y edición de restaurantes.
-- Cada restaurante tiene su propio dashboard con accesos a platos, ingredientes y empleados.
+- Cada restaurante tiene su propio dashboard con accesos a platos, ingredientes, mesas y empleados.
 
 ### Platos
 - CRUD de platos por restaurante: nombre, descripción, precio, categoría (entrante, principal, postre, bebida), disponibilidad e ingredientes asociados.
+
+### Mesas
+- CRUD de mesas por restaurante: número (único en el restaurante), descripción opcional y capacidad. El estado (`libre`, `ocupada`, `reservada`) lo cambia el personal desde web-empleados.
 
 ### Ingredientes
 - CRUD de ingredientes por restaurante: nombre, unidad y stock.
@@ -53,6 +56,7 @@ src/app/
     ├── restaurants/        # models/services/store/pages: listado, alta, edición, dashboard por restaurante
     ├── dishes/             # models/services/store/pages: CRUD de platos
     ├── ingredients/        # models/services/store/pages: CRUD de ingredientes
+    ├── tables/             # models/services/store/pages: CRUD de mesas
     └── employees/          # models/services/store/pages: alta y listado de empleados
 ```
 
