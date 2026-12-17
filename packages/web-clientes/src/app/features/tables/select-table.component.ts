@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core'
+import { HttpErrorResponse } from '@angular/common/http'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
 import { RestaurantService } from '../../core/services/restaurant.service'
@@ -289,9 +290,15 @@ export class SelectTableComponent implements OnInit {
         this.cartStore.selectTable(occupied)
         this.router.navigate(['/restaurants', this.restaurantId])
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.occupying.set(false)
-        this.notice.set('No se ha podido ocupar la mesa. Inténtalo de nuevo.')
+        if (err.status === 400) {
+          this.selected.set(null)
+          this.notice.set(`La mesa ${table.number} acaba de ser ocupada por otra persona. Elige otra mesa.`)
+          this.loadTables()
+        } else {
+          this.notice.set('No se ha podido ocupar la mesa. Inténtalo de nuevo.')
+        }
       }
     })
   }
