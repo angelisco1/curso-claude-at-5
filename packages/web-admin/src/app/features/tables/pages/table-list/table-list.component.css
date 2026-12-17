@@ -1,0 +1,44 @@
+.table-number {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.table-desc {
+  color: var(--text-secondary);
+}
+
+.status-libre {
+  background: var(--green-glow);
+  color: var(--green-light);
+}
+
+.status-ocupada {
+  background: var(--red-glow);
+  color: #f87171;
+}
+
+.status-reservada {
+  background: rgba(250, 204, 21, 0.15);
+  color: var(--yellow);
+}
+
+/* El rojo global (~4,0:1 sobre el fondo teñido) no llega a 4,5:1 */
+.alert-error {
+  color: #f87171;
+}
+
+.btn {
+  cursor: pointer;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
