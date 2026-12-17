@@ -31,43 +31,43 @@ Ciclo: rojo (test fallando) → verde (código mínimo) → refactor con la suit
 
 ### 5.2 Fase A · api
 Paquete `packages/api` · Test: `npx vitest run <fichero>` desde `packages/api` · Puede tocar: `packages/api/src/contexts/table/**`, `tsconfig.json`, `errors/DomainErrors.ts`, `app.ts`, `config/database.ts`, `scripts/seed.ts`, `contexts/shared/infrastructure/http/errorHandler.ts`
-- [ ] T01 · ~8 min · Alias `@table` y value object `TableStatus`
+- [x] T01 · ~8 min · Alias `@table` y value object `TableStatus`
   - Test: `contexts/table/domain/value-objects/TableStatus.test.ts` (nuevo): acepta libre/ocupada/reservada (normaliza mayúsculas y espacios) y rechaza otros.
   - Código: `tsconfig.json`, `TableStatus.ts`, `InvalidTableStatusError` en `DomainErrors.ts`.
   - Commit: `feat(api): añade el contexto table con el value object TableStatus`
-- [ ] T02 · ~10 min · Value objects `TableNumber` y `Capacity`
+- [x] T02 · ~10 min · Value objects `TableNumber` y `Capacity`
   - Test: `TableNumber.test.ts` y `Capacity.test.ts` (nuevos): enteros ≥ 1; rechazan 0, negativos, decimales y no numéricos.
   - Código: `domain/value-objects/TableNumber.ts`, `Capacity.ts`, `InvalidTableNumberError` e `InvalidTableCapacityError`.
   - Commit: `feat(api): añade los value objects TableNumber y Capacity`
-- [ ] T03 · ~12 min · Entidad `Table`
+- [x] T03 · ~12 min · Entidad `Table`
   - Test: `contexts/table/domain/Table.test.ts` (nuevo): `create` (estado inicial libre, descripción opcional), `occupy()` solo desde libre, `changeStatus()`, `canSeat(people)`, `update()`.
   - Código: `domain/Table.ts` (constructor privado + `Table.create()`), `TableNotAvailableError`.
   - Commit: `feat(api): añade la entidad de dominio Table`
-- [ ] T04 · ~12 min · Puerto `ITableRepository` y `CreateTableUseCase`
+- [x] T04 · ~12 min · Puerto `ITableRepository` y `CreateTableUseCase`
   - Test: `application/CreateTableUseCase.test.ts` (nuevo) con `application/mocks/MockTableRepository.ts`: crea y guarda; número duplicado en el mismo restaurante falla; mismo número en otro restaurante vale.
   - Código: `domain/ITableRepository.ts` (`findById`, `findByRestaurant`, `findByRestaurantAndNumber`, `findAvailable(restaurantId, people)`, `save`, `saveIfStatus(table, expectedStatus)`, `delete`), mock, `CreateTableUseCase.ts`, `DuplicatedTableNumberError`.
   - Commit: `feat(api): añade el caso de uso de crear mesa`
-- [ ] T05 · ~12 min · Casos de uso: obtener, listar, editar y borrar
+- [x] T05 · ~12 min · Casos de uso: obtener, listar, editar y borrar
   - Test: `application/TableUseCases.test.ts` (nuevo): `GetTable`, `ListTables`, `UpdateTable` (revalida y evita duplicar número), `DeleteTable`; mesa inexistente lanza `TableNotFoundError`.
   - Código: `GetTableUseCase`, `ListTablesUseCase`, `UpdateTableUseCase`, `DeleteTableUseCase`, `TableNotFoundError`.
   - Commit: `feat(api): añade los casos de uso de consulta, edición y borrado de mesas`
-- [ ] T06 · ~12 min · Casos de uso: estado, disponibles y ocupar
+- [x] T06 · ~12 min · Casos de uso: estado, disponibles y ocupar
   - Test: `application/TableStatusUseCases.test.ts` (nuevo): `ChangeTableStatus` valida el estado; `ListAvailableTables` devuelve solo libres con capacidad ≥ personas (y rechaza personas < 1); `OccupyTable` ocupa y falla si ya no estaba libre (también cuando `saveIfStatus` devuelve `false`).
   - Código: `ChangeTableStatusUseCase`, `ListAvailableTablesUseCase`, `OccupyTableUseCase`.
   - Commit: `feat(api): añade los casos de uso de estado, disponibilidad y ocupación de mesas`
-- [ ] T07 · ~5 min · `TableNotFoundError` responde 404
+- [x] T07 · ~5 min · `TableNotFoundError` responde 404
   - Test: `contexts/shared/infrastructure/http/errorHandler.test.ts` (nuevo): 404 para `TableNotFoundError`, 400 para otros `AppError`.
   - Código: `errorHandler.ts` (añadir a `NOT_FOUND_ERRORS`).
   - Commit: `fix(api): devuelve 404 cuando no existe la mesa`
-- [ ] T08 · ~12 min · Tabla `tables` y `SqliteTableRepository`
+- [x] T08 · ~12 min · Tabla `tables` y `SqliteTableRepository`
   - Test: `contexts/table/infrastructure/SqliteTableRepository.test.ts` (nuevo, `NODE_ENV=test` antes de inicializar, como `SqliteEmployeeRepository.test.ts`): save/find, `findAvailable`, `UNIQUE(restaurant_id, number)`, delete y `saveIfStatus` (solo actualiza si el estado esperado coincide).
   - Código: `config/database.ts` (tabla `tables`), `infrastructure/SqliteTableRepository.ts` (alias SQL `snake_case` → `camelCase`).
   - Commit: `feat(api): añade el repositorio SQLite de mesas`
-- [ ] T09 · ~12 min · Controlador, rutas y cableado
+- [x] T09 · ~12 min · Controlador, rutas y cableado
   - Test: no aplica (no hay tests HTTP); se comprueba con `curl` tras el seed.
   - Código: `infrastructure/http/{TableController,dependencies,table.routes,table.public.routes}.ts` y montaje en `app.ts`. Personal bajo `/api/v1/restaurants/:restaurantId/tables` (`Router({ mergeParams: true })`): CRUD admin y manager; GET también camarero y cocinero; `PATCH /:id/status` admin, manager y camarero. Público: `GET /api/v1/public/restaurants/:restaurantId/tables?people=N` y `POST .../tables/:id/occupy` con `authenticate` + `authorize(['cliente'])`.
   - Commit: `feat(api): expone las rutas de mesas para el personal y los clientes`
-- [ ] T10 · ~6 min · Mesas en el seed
+- [x] T10 · ~6 min · Mesas en el seed
   - Test: no aplica; `npm run seed` dos veces sin error (idempotente).
   - Código: `scripts/seed.ts`, mesas de ejemplo para `rest-1` y `rest-2`.
   - Commit: `chore(api): añade mesas de ejemplo al seed`
