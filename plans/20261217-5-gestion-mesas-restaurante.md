@@ -2,7 +2,7 @@
 
 ## 1. Metadatos
 - Plan: `20261217-5-gestion-mesas-restaurante` · Rama: `5-gestion-mesas-restaurante`
-- Issue: #5 — https://github.com/angelisco1/curso-claude-at-5/issues/5 · Tipo: feature · Estado: en progreso
+- Issue: #5 — https://github.com/angelisco1/curso-claude-at-5/issues/5 · Tipo: feature · Estado: implementado
 - Apps: api, web-admin, web-empleados, web-clientes (las etiquetas `proyecto:*` coinciden con el código; `web-shared` no se toca)
 - Ejecución: paralela (3 subagentes en fase B) · Estimación: 23 tareas · ~240 min
 - Metodología: TDD, cada tarea = test + código + 1 commit (Conventional Commits en español)
@@ -129,19 +129,19 @@ Test: no hay; `npm run build -w @resttek/web-clientes` · Puede tocar: `packages
 ### 5.4 Fase C · integración
 - [x] T22 · ~12 min · Docs: `docs/dominio/modelo-datos.md` (tabla `tables`), `docs/arquitectura/arquitectura-api.md` (ahora hay dos contextos: `employee` y `table`; alias `@table`) y `CLAUDE.md` (hexagonal en `employee` y `table`; rutas y estados de mesa).
   - Commit: `docs: documenta la gestión de mesas y el contexto table`
-- [ ] T23 · ~5 min · Verificación final: `npm test`, tests de web-admin, build de los tres frontends y un commit por tarea en `git log`.
+- [x] T23 · ~5 min · Verificación final: `npm test`, tests de web-admin, build de los tres frontends y un commit por tarea en `git log`.
 
 ## 6. Criterios de aceptación
-- [ ] CA01 · Admin/manager crean, listan, editan y borran mesas; número duplicado en el mismo restaurante da 400; mesa inexistente da 404.
-- [ ] CA02 · Un cliente indica 4 personas y solo ve mesas libres con capacidad ≥ 4.
-- [ ] CA03 · Al pulsar «Continuar a la carta» la mesa pasa a ocupada y se abre la carta; si otra persona la ocupó antes, se avisa y no se ocupa dos veces.
-- [ ] CA04 · Los pedidos del cliente guardan el `tableId` de su mesa.
-- [ ] CA05 · Camarero y manager ven el estado de las mesas, lo cambian y ven los pedidos de las ocupadas.
-- [ ] CA06 · Un cocinero o un cliente no pueden cambiar el estado de una mesa (403).
-- [ ] CA07 · La pestaña «Tengo una reserva» aparece deshabilitada en web-clientes.
-- [ ] CA08 · El código de mesas vive en `contexts/table` (dominio sin dependencias de Express ni SQLite).
-- [ ] CA09 · Tests de la API y de web-admin en verde; los tres frontends compilan.
-- [ ] CA10 · Un commit por tarea y cada commit de código lleva su test.
+- [x] CA01 · Admin/manager crean, listan, editan y borran mesas; número duplicado en el mismo restaurante da 400; mesa inexistente da 404.
+- [x] CA02 · Un cliente indica 4 personas y solo ve mesas libres con capacidad ≥ 4.
+- [x] CA03 · Al pulsar «Continuar a la carta» la mesa pasa a ocupada y se abre la carta; si otra persona la ocupó antes, se avisa y no se ocupa dos veces.
+- [x] CA04 · Los pedidos del cliente guardan el `tableId` de su mesa.
+- [x] CA05 · Camarero y manager ven el estado de las mesas, lo cambian y ven los pedidos de las ocupadas.
+- [x] CA06 · Un cocinero o un cliente no pueden cambiar el estado de una mesa (403).
+- [x] CA07 · La pestaña «Tengo una reserva» aparece deshabilitada en web-clientes.
+- [x] CA08 · El código de mesas vive en `contexts/table` (dominio sin dependencias de Express ni SQLite).
+- [x] CA09 · Tests de la API y de web-admin en verde; los tres frontends compilan.
+- [x] CA10 · Un commit por tarea y cada commit de código lleva su test.
 
 ## 7. Dudas y decisiones
 ### Dudas para el usuario
