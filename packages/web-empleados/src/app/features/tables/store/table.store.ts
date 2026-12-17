@@ -26,6 +26,14 @@ export class TableStore {
     return this.tablesById().get(tableId)?.number ?? null;
   }
 
+  /** Texto del badge de un pedido: «Mesa N», o el valor tal cual si es un texto corto heredado. */
+  tableLabel(tableId: string | null): string {
+    if (!tableId) return '';
+    const number = this.tableNumber(tableId);
+    if (number !== null) return `Mesa ${number}`;
+    return tableId.length <= 8 ? `Mesa ${tableId}` : 'Mesa';
+  }
+
   async loadTables(restaurantId: string): Promise<void> {
     this._loading.set(true);
     this._error.set(null);
