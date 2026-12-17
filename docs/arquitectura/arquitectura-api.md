@@ -8,13 +8,14 @@ En su interior conviven **dos estilos arquitectónicos**. Conocer cuál aplica a
 
 ## Los dos estilos
 
-### 1. Hexagonal + DDD → solo el contexto `employee`
+### 1. Hexagonal + DDD → los contextos `employee` y `table`
 
-`src/contexts/` es el único sitio donde se aplica arquitectura hexagonal (Ports & Adapters) con DDD. Contiene dos carpetas:
+`src/contexts/` es el único sitio donde se aplica arquitectura hexagonal (Ports & Adapters) con DDD. Contiene tres carpetas:
 
 ```
 src/contexts/
 ├── employee/        → Empleados, auth, roles
+├── table/           → Mesas de los restaurantes
 └── shared/          → Value objects y utilidades HTTP comunes
 ```
 
@@ -128,7 +129,7 @@ Las funciones `normalizeX()` hacen `trim()` + `toLowerCase()` y lanzan el error 
 
 ### Interfaces de Repositorio
 
-El prefijo `I` **solo** se usa en el contexto `employee` (`IEmployeeRepository`, `IAuthService`). En la capa por capas la interfaz va sin prefijo y convive con su implementación en el mismo fichero:
+El prefijo `I` **solo** se usa en los contextos hexagonales `employee` y `table` (`IEmployeeRepository`, `IAuthService`, `ITableRepository`). En la capa por capas la interfaz va sin prefijo y convive con su implementación en el mismo fichero:
 
 ```tsx
 // repositories/restaurant.repository.ts
@@ -145,9 +146,9 @@ export class SqliteRestaurantRepository implements RestaurantRepository { /* ...
 
 ## Capa de Aplicación
 
-### Casos de Uso (solo `employee`)
+### Casos de Uso (`employee` y `table`)
 
-Clase con un único método `execute()`. Dependencias por **inyección de constructor**. Solo hay tres:
+Clase con un único método `execute()`. Dependencias por **inyección de constructor**. En `employee` hay tres:
 
 | Caso de uso | Qué hace |
 | --- | --- |
@@ -252,7 +253,20 @@ const router = Router({ mergeParams: true })
 router.post('/', authenticate, authorize(['admin', 'manager']), dishController.create)
 ```
 
-La excepción es `employee`: como sus rutas están repartidas en tres ficheros, el cableado se extrae a `contexts/employee/infrastructure/http/dependencies.ts`, que exporta `authController` y `employeeController` ya construidos.
+La excepción es `employee`: como sus rutas están repartidas en tres ficheros, el cableado se extrae a `contexts/employee/infrastructure/http/dependencies.ts`, que exporta `authController` y `employeeController` ya construidos. El contexto `table` hace lo mismo en `contexts/table/infrastructure/http/dependencies.ts`.
+
+### Contexto `table` (mesas)
+
+```
+contexts/table/
+├── domain/          → Table (constructor privado + Table.create()), ITableRepository,
+│                      value objects TableStatus, TableNumber y Capacity
+├── application/     → CreateTable, GetTable, ListTables, UpdateTable, DeleteTable,
+│                      ChangeTableStatus, ListAvailableTables y OccupyTable (+ mocks/)
+└── infrastructure/  → SqliteTableRepository y http/ (controlador, dependencies y rutas)
+```
+
+Estados: `libre`, `ocupada` y `reservada`. `OccupyTable` usa `ITableRepository.saveIfStatus` (`UPDATE ... WHERE status = ?`) para que dos clientes no puedan ocupar la misma mesa a la vez. El dominio no depende de Express ni de SQLite.
 
 `mergeParams: true` es obligatorio en los routers montados bajo un prefijo con parámetros (`/restaurants/:restaurantId/...`) para poder leer `req.params.restaurantId`.
 
@@ -272,6 +286,7 @@ Todos cuelgan de `/api/v1`. La columna **Roles** indica qué valores de `req.use
 | `GET` | `/api/v1/public/restaurants` | Listado de restaurantes para la app de clientes |
 | `GET` | `/api/v1/public/restaurants/:id` | Detalle de restaurante |
 | `GET` | `/api/v1/public/restaurants/:restaurantId/dishes` | Carta pública del restaurante |
+| `GET` | `/api/v1/public/restaurants/:restaurantId/tables?people=N` | Mesas **libres** con capacidad ≥ N (400 si `people` < 1 o no es numérico) |
 
 ### Restaurantes
 
@@ -309,6 +324,20 @@ Todos cuelgan de `/api/v1`. La columna **Roles** indica qué valores de `req.use
 | `DELETE` | `/api/v1/restaurants/:restaurantId/ingredients/:id` | admin |
 
 Los ingredientes son **más restrictivos** que los platos: solo `admin` puede crear, editar o borrar.
+
+### Mesas
+
+| Método | Ruta | Roles |
+| --- | --- | --- |
+| `POST` | `/api/v1/restaurants/:restaurantId/tables` | admin, manager |
+| `GET` | `/api/v1/restaurants/:restaurantId/tables` | admin, manager, camarero, cocinero |
+| `GET` | `/api/v1/restaurants/:restaurantId/tables/:id` | admin, manager, camarero, cocinero |
+| `PUT` | `/api/v1/restaurants/:restaurantId/tables/:id` | admin, manager |
+| `DELETE` | `/api/v1/restaurants/:restaurantId/tables/:id` | admin, manager |
+| `PATCH` | `/api/v1/restaurants/:restaurantId/tables/:id/status` | admin, manager, camarero — body `{ status }` |
+| `POST` | `/api/v1/public/restaurants/:restaurantId/tables/:id/occupy` | cliente — ocupa la mesa (400 si ya no estaba libre) |
+
+Número duplicado en el mismo restaurante → 400; mesa inexistente (o de otro restaurante) → 404.
 
 ### Pedidos
 
@@ -367,6 +396,7 @@ Definidos en `tsconfig.json` (`baseUrl: ./src`). En tiempo de ejecución los res
 | `@errors/*` | `src/errors/*` |
 | `@shared/*` | `src/contexts/shared/*` |
 | `@employee/*` | `src/contexts/employee/*` |
+| `@table/*` | `src/contexts/table/*` |
 | `@models/*` | `src/models/*` |
 | `@repositories/*` | `src/repositories/*` |
 | `@services/*` | `src/services/*` |
@@ -400,6 +430,7 @@ La ruta del fichero se decide en el constructor: `:memory:` si `NODE_ENV=test`, 
 Con **Vitest** (`npm test` desde la raíz, o `npm run test:watch` dentro de `packages/api`). Los tests son unitarios y conviven con el código que prueban:
 
 - Dominio y casos de uso de `employee`, con dobles en `contexts/employee/application/mocks/`
+- Dominio, casos de uso y repositorio de `table`, con dobles en `contexts/table/application/mocks/`
 - Servicios y repositorios de `restaurant`, `ingredient` y `order`, con dobles en `repositories/mocks/`
 
 **No hay tests de integración HTTP.** `supertest` figura como dependencia de desarrollo pero no se usa en ningún test, así que las rutas, los middlewares y el `errorHandler` no están cubiertos.

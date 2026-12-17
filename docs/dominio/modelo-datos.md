@@ -12,6 +12,7 @@ erDiagram
     restaurants ||--o{ ingredients : "tiene"
     restaurants ||--o{ dishes : "tiene"
     restaurants ||--o{ orders : "tiene"
+    restaurants ||--o{ tables : "tiene"
     dishes ||--o{ dish_ingredients : "contiene"
     ingredients ||--o{ dish_ingredients : "usado en"
     orders ||--o{ order_items : "contiene"
@@ -66,6 +67,17 @@ erDiagram
         TEXT dish_id PK_FK
         TEXT ingredient_id PK_FK
         REAL quantity
+    }
+
+    tables {
+        TEXT id PK
+        TEXT restaurant_id FK
+        INTEGER number
+        TEXT description
+        INTEGER capacity
+        TEXT status
+        TEXT created_at
+        TEXT updated_at
     }
 
     orders {
@@ -182,6 +194,28 @@ Relación muchos-a-muchos entre platos e ingredientes.
 
 ---
 
+### `tables`
+
+Mesas de cada restaurante. Las gestiona el contexto `table` de la API.
+
+| Columna | Tipo | Nullable | Descripción |
+| --- | --- | --- | --- |
+| `id` | TEXT | No | UUID, clave primaria |
+| `restaurant_id` | TEXT | No | FK → `restaurants.id` (`ON DELETE CASCADE`) |
+| `number` | INTEGER | No | Número de mesa (entero ≥ 1) |
+| `description` | TEXT | Sí | Descripción libre (p. ej. «Terraza») |
+| `capacity` | INTEGER | No | Nº de personas (entero ≥ 1) |
+| `status` | TEXT | No | `libre`, `ocupada` o `reservada` (por defecto `libre`) |
+| `created_at` | TEXT | No | Fecha de creación (ISO 8601) |
+| `updated_at` | TEXT | No | Fecha de última actualización |
+
+**Restricciones:**
+
+- `UNIQUE(restaurant_id, number)`: no puede haber dos mesas con el mismo número en un restaurante.
+- Al ocupar una mesa (`occupy`, desde la app de clientes) debe estar `libre`; el personal puede cambiar el estado a mano y es quien la libera.
+
+---
+
 ### `orders`
 
 Pedidos de los clientes.
@@ -190,7 +224,7 @@ Pedidos de los clientes.
 | --- | --- | --- | --- |
 | `id` | TEXT | No | UUID, clave primaria |
 | `restaurant_id` | TEXT | No | FK → `restaurants.id` |
-| `table_id` | TEXT | Sí | Identificador de mesa (opcional) |
+| `table_id` | TEXT | Sí | Id de la mesa (`tables.id`) en los pedidos de clientes. **Sin FK**: es texto libre y los pedidos antiguos pueden llevar otro valor |
 | `client_id` | TEXT | Sí | ID del cliente (opcional) |
 | `created_at` | TEXT | No | Fecha de creación |
 

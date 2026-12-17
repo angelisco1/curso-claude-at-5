@@ -127,7 +127,7 @@ Test: no hay; `npm run build -w @resttek/web-clientes` · Puede tocar: `packages
   - Commit: `feat(web-clientes): exige elegir mesa antes de ver la carta`
 
 ### 5.4 Fase C · integración
-- [ ] T22 · ~12 min · Docs: `docs/dominio/modelo-datos.md` (tabla `tables`), `docs/arquitectura/arquitectura-api.md` (ahora hay dos contextos: `employee` y `table`; alias `@table`) y `CLAUDE.md` (hexagonal en `employee` y `table`; rutas y estados de mesa).
+- [x] T22 · ~12 min · Docs: `docs/dominio/modelo-datos.md` (tabla `tables`), `docs/arquitectura/arquitectura-api.md` (ahora hay dos contextos: `employee` y `table`; alias `@table`) y `CLAUDE.md` (hexagonal en `employee` y `table`; rutas y estados de mesa).
   - Commit: `docs: documenta la gestión de mesas y el contexto table`
 - [ ] T23 · ~5 min · Verificación final: `npm test`, tests de web-admin, build de los tres frontends y un commit por tarea en `git log`.
 
