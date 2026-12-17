@@ -71,11 +71,11 @@ Con un fichero por dominio en cada carpeta: `models/dish.model.ts`, `services/di
 
 ---
 
-## Capa de Dominio (contexto `employee`)
+## Capa de Dominio (contextos `employee` y `table`)
 
 ### Entidades
 
-`Employee` es la **única entidad de dominio** del proyecto. Patrón: **constructor privado + factory method `create()`**:
+`Employee` y `Table` (`contexts/table/domain/Table.ts`) son las **únicas entidades de dominio** del proyecto. Los ejemplos de esta sección son de `Employee`; `Table` sigue el mismo patrón. Patrón: **constructor privado + factory method `create()`**:
 
 ```tsx
 export class Employee {
@@ -109,12 +109,15 @@ export class Employee {
 
 ### Value Objects
 
-Solo existen **dos clases** Value Object:
+Solo existen **cinco clases** Value Object:
 
 | Value Object | Ubicación | Validación |
 | --- | --- | --- |
 | `Email` | `contexts/shared/domain/value-objects/Email.ts` | Formato email (regex) |
 | `Role` | `contexts/employee/domain/value-objects/Role.ts` | admin, manager, camarero, cocinero, cliente |
+| `TableStatus` | `contexts/table/domain/value-objects/TableStatus.ts` | libre, ocupada, reservada (normaliza mayúsculas y espacios) |
+| `TableNumber` | `contexts/table/domain/value-objects/TableNumber.ts` | Entero ≥ 1 |
+| `Capacity` | `contexts/table/domain/value-objects/Capacity.ts` | Entero ≥ 1 |
 
 Los demás conceptos que podrían ser Value Objects **no están implementados como clases**, sino como tipo unión + función de normalización en `models/`:
 

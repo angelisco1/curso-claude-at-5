@@ -79,7 +79,7 @@ Son los únicos valores que acepta `normalizeIngredientUnit()`. La entrada se no
 | **npm Workspaces** | Funcionalidad de npm para gestionar múltiples paquetes en un monorepo. |
 | **Arquitectura Hexagonal** | Patrón arquitectónico que separa el dominio de la infraestructura mediante puertos (interfaces) y adaptadores (implementaciones). |
 | **DDD (Domain-Driven Design)** | Enfoque de diseño que organiza el código alrededor de los dominios de negocio. |
-| **Bounded Context** | Límite conceptual dentro del cual un modelo de dominio es consistente. En Resttek solo **Employee** está implementado así (`src/contexts/employee/`); el resto de dominios usan una organización por capas. |
+| **Bounded Context** | Límite conceptual dentro del cual un modelo de dominio es consistente. En Resttek solo **Employee** y **Table** están implementados así (`src/contexts/employee/` y `src/contexts/table/`); el resto de dominios usan una organización por capas. |
 
 ### Capas de la API
 
