@@ -94,19 +94,19 @@ Test: `npm run test -w @resttek/web-admin` · Puede tocar: `packages/web-admin/s
 
 #### Grupo web-empleados
 Test: no hay; se verifica con `npm run build -w @resttek/web-empleados` · Puede tocar: `packages/web-empleados/src/app/**`
-- [ ] T15 · ~10 min · Modelo, servicio y store de mesas (polling 30 s como `OrderStore`)
+- [x] T15 · ~10 min · Modelo, servicio y store de mesas (polling 30 s como `OrderStore`)
   - Test: no aplica; build.
   - Código: `features/tables/{models,services,store}`.
   - Commit: `feat(web-empleados): añade el store de mesas`
-- [ ] T16 · ~13 min · Página de mesas con cambio de estado
+- [x] T16 · ~13 min · Página de mesas con cambio de estado
   - Test: no aplica; build y prueba manual con `camarero1@resttek.com`.
   - Código: `features/tables/pages/mesas`: plano con leyenda, selector de estado (botones reales).
   - Commit: `feat(web-empleados): añade la página de mesas con cambio de estado`
-- [ ] T17 · ~12 min · Pedidos de las mesas ocupadas
+- [x] T17 · ~12 min · Pedidos de las mesas ocupadas
   - Test: no aplica; build y prueba manual.
   - Código: cruzar `OrderStore` (`/orders/active`) con las mesas por `tableId` y mostrar los ítems con su estado.
   - Commit: `feat(web-empleados): muestra los pedidos de las mesas ocupadas`
-- [ ] T18 · ~8 min · Ruta, menú y número de mesa en los badges
+- [x] T18 · ~8 min · Ruta, menú y número de mesa en los badges
   - Test: no aplica; build.
   - Código: `app.routes.ts`, `shell.component.{ts,html}` (`canSeeMesas`: camarero y manager), badges de cocina/barra/salón con el número.
   - Commit: `feat(web-empleados): añade el menú de mesas y muestra su número`
