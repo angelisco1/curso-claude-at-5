@@ -180,3 +180,9 @@ export class InvalidTableCapacityError extends AppError {
     super('Table capacity must be an integer greater than or equal to 1')
   }
 }
+
+export class TableNotAvailableError extends AppError {
+  constructor() {
+    super('Table is not available')
+  }
+}
