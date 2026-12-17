@@ -186,3 +186,9 @@ export class TableNotAvailableError extends AppError {
     super('Table is not available')
   }
 }
+
+export class DuplicatedTableNumberError extends AppError {
+  constructor() {
+    super('Table number is already in use in this restaurant')
+  }
+}
