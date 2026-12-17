@@ -168,3 +168,15 @@ export class InvalidTableStatusError extends AppError {
     super(message ?? 'Invalid table status')
   }
 }
+
+export class InvalidTableNumberError extends AppError {
+  constructor() {
+    super('Table number must be an integer greater than or equal to 1')
+  }
+}
+
+export class InvalidTableCapacityError extends AppError {
+  constructor() {
+    super('Table capacity must be an integer greater than or equal to 1')
+  }
+}
