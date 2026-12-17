@@ -75,19 +75,19 @@ Paquete `packages/api` · Test: `npx vitest run <fichero>` desde `packages/api` 
 ### 5.3 Fase B · aplicaciones en paralelo (dependen de la fase A)
 #### Grupo web-admin
 Test: `npm run test -w @resttek/web-admin` · Puede tocar: `packages/web-admin/src/app/features/tables/**`, `app.routes.ts`, dashboard del restaurante. Seguir las reglas de accesibilidad de `docs/arquitectura/arquitectura-frontend.md`.
-- [ ] T11 · ~12 min · Modelo, servicio y store de mesas
+- [x] T11 · ~12 min · Modelo, servicio y store de mesas
   - Test: `features/tables/store/table.store.spec.ts` (nuevo): carga, crea, edita y borra actualizando la lista, con `loading`/`error`.
   - Código: `features/tables/{models,services,store}`.
   - Commit: `feat(web-admin): añade el store de mesas`
-- [ ] T12 · ~12 min · Listado de mesas
+- [x] T12 · ~12 min · Listado de mesas
   - Test: `pages/table-list/table-list.component.spec.ts` (nuevo): muestra número, capacidad y estado; botón de borrar.
   - Código: `table-list` (botones reales, no `div`).
   - Commit: `feat(web-admin): añade el listado de mesas`
-- [ ] T13 · ~13 min · Formulario de mesa
+- [x] T13 · ~13 min · Formulario de mesa
   - Test: `pages/table-form/table-form.component.spec.ts` (nuevo): campos con `label`, validación de número y capacidad, envío.
   - Código: `table-form` (alta y edición).
   - Commit: `feat(web-admin): añade el formulario de mesas`
-- [ ] T14 · ~8 min · Rutas y acceso desde el panel del restaurante
+- [x] T14 · ~8 min · Rutas y acceso desde el panel del restaurante
   - Test: no aplica; `npm run build -w @resttek/web-admin`.
   - Código: `tables.routes.ts`, `app.routes.ts`, tarjeta «Mesas» en `restaurant-dashboard`.
   - Commit: `feat(web-admin): enlaza la gestión de mesas desde el panel`
