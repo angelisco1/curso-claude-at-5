@@ -20,6 +20,7 @@
       "@errors/*": ["errors/*"],
       "@shared/*": ["contexts/shared/*"],
       "@employee/*": ["contexts/employee/*"],
+      "@table/*": ["contexts/table/*"],
       "@routes/*": ["routes/*"],
       "@controllers/*": ["controllers/*"],
       "@services/*": ["services/*"],
