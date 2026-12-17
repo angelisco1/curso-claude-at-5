@@ -76,8 +76,6 @@ erDiagram
         TEXT description
         INTEGER capacity
         TEXT status
-        TEXT created_at
-        TEXT updated_at
     }
 
     orders {
@@ -206,8 +204,6 @@ Mesas de cada restaurante. Las gestiona el contexto `table` de la API.
 | `description` | TEXT | Sí | Descripción libre (p. ej. «Terraza») |
 | `capacity` | INTEGER | No | Nº de personas (entero ≥ 1) |
 | `status` | TEXT | No | `libre`, `ocupada` o `reservada` (por defecto `libre`) |
-| `created_at` | TEXT | No | Fecha de creación (ISO 8601) |
-| `updated_at` | TEXT | No | Fecha de última actualización |
 
 **Restricciones:**
 
