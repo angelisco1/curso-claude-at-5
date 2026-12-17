@@ -113,15 +113,15 @@ Test: no hay; se verifica con `npm run build -w @resttek/web-empleados` · Puede
 
 #### Grupo web-clientes
 Test: no hay; `npm run build -w @resttek/web-clientes` · Puede tocar: `packages/web-clientes/src/app/**`
-- [ ] T19 · ~12 min · Servicio de mesas y mesa elegida en el `CartStore`
+- [x] T19 · ~12 min · Servicio de mesas y mesa elegida en el `CartStore`
   - Test: no aplica; build.
   - Código: `core/models/table.model.ts`, `core/services/table.service.ts` (con `API_URL`), mesa seleccionada en `CartStore`; `order.service.ts` envía `tableId`.
   - Commit: `feat(web-clientes): añade el servicio de mesas y envía la mesa en el pedido`
-- [ ] T20 · ~15 min · Pantalla de elegir mesa
+- [x] T20 · ~15 min · Pantalla de elegir mesa
   - Test: no aplica; build y prueba manual con `cliente1@resttek.com`.
   - Código: `features/tables/select-table.component.ts` según el diseño: personas, mesas disponibles, leyenda, panel «Tu mesa» y «Continuar a la carta» (ocupa y navega). La pestaña «Tengo una reserva» se muestra como `<button disabled>` con indicación «Próximamente».
   - Commit: `feat(web-clientes): añade la selección de mesa por número de personas`
-- [ ] T21 · ~10 min · Flujo restaurante → mesa → carta
+- [x] T21 · ~10 min · Flujo restaurante → mesa → carta
   - Test: no aplica; build y prueba manual.
   - Código: la lista de restaurantes enlaza a `restaurants/:id/mesa`; la carta redirige si no hay mesa elegida; si al ocupar la API responde 400 se avisa y se recargan las mesas.
   - Commit: `feat(web-clientes): exige elegir mesa antes de ver la carta`
